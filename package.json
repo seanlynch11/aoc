@@ -1,0 +1,19 @@
+{
+  "name": "advent-of-code",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning --experimental-strip-types helpers/run.ts start",
+    "test": "node --disable-warning=ExperimentalWarning --experimental-strip-types helpers/run.ts test",
+    "solve": "node --disable-warning=ExperimentalWarning --experimental-strip-types helpers/run.ts solve",
+    "submit": "node --disable-warning=ExperimentalWarning --experimental-strip-types helpers/run.ts submit",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  }
+}

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env*
+.DS_Store
+*.log
+
+# Advent of Code inputs are private and remain local.
+years/**/days/**/input.txt
+
+# Do not copy puzzle statement READMEs into this repository.
+years/**/days/**/README.md
