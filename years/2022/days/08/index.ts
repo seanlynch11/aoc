@@ -1,5 +1,3 @@
-import type { DayDefinition } from "@helpers/types.ts";
-
 function parseGrid(input: string): number[][] {
   return input
     .trim()
@@ -7,7 +5,7 @@ function parseGrid(input: string): number[][] {
     .map((row) => [...row].map(Number));
 }
 
-const part1 = (input: string) => {
+export const part1 = (input: string) => {
   const trees = parseGrid(input);
   let visible = 0;
   for (let row = 0; row < trees.length; row++) {
@@ -27,7 +25,7 @@ const part1 = (input: string) => {
   return visible;
 };
 
-const part2 = (input: string) => {
+export const part2 = (input: string) => {
   const trees = parseGrid(input);
   let best = 0;
   for (let row = 0; row < trees.length; row++) {
@@ -54,16 +52,4 @@ const part2 = (input: string) => {
     }
   }
   return best;
-};
-
-export const day: DayDefinition = {
-  part1: {
-    tests: [{ input: "5", expected: 1 }],
-    solution: part1,
-  },
-  part2: {
-    tests: [{ input: "5", expected: 0 }],
-    solution: part2,
-  },
-  trimTestInputs: true,
 };

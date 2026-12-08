@@ -1,25 +1,42 @@
-import assert from "node:assert/strict";
 import { constants as fsConstants, existsSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 import { access, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import type { DayDefinition } from "@helpers/types.ts";
+import { inspect, isDeepStrictEqual } from "node:util";
+import type { Solver } from "@helpers/types.ts";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 type PartName = "part1" | "part2";
+type Sample = {
+  name: string;
+  input: string;
+  expected: Partial<Record<PartName, unknown>>;
+};
+type TestSummary = { passed: number; failed: number };
+type TestFailure = {
+  part: PartName;
+  sample: string;
+  expected: unknown;
+  actual: unknown;
+};
 
-async function loadDay(year: string, day: string): Promise<DayDefinition> {
+async function loadPart(
+  year: string,
+  day: string,
+  partName: PartName,
+): Promise<Solver> {
   const dayName = getDayName(year, day);
   const modulePath = resolve(root, "years", year, "days", dayName, "index.ts");
-  const module = (await import(pathToFileURL(modulePath).href)) as {
-    day?: DayDefinition;
-  };
-  if (!module.day) {
-    throw new Error(`No day definition exported from ${modulePath}`);
+  const module = (await import(pathToFileURL(modulePath).href)) as Partial<
+    Record<PartName, Solver>
+  >;
+  const solution = module[partName];
+  if (typeof solution !== "function") {
+    throw new Error(`No ${partName} function exported from ${modulePath}`);
   }
-  return module.day;
+  return solution;
 }
 
 function getDayName(year: string, day: string): string {
@@ -52,14 +69,11 @@ async function initializeDay(year: string, day: string): Promise<void> {
   const templatePath = resolve(root, "template", "template.ts");
   const solutionPath = resolve(dayDirectory, "index.ts");
   await mkdir(dayDirectory, { recursive: true });
+  await mkdir(resolve(dayDirectory, "samples"), { recursive: true });
   const template = await readFile(templatePath, "utf8");
-  const solution = template.replace(
-    '"../helpers/utils.ts"',
-    '"../../../../helpers/utils.ts"',
-  );
 
   try {
-    await writeFile(solutionPath, solution, { flag: "wx" });
+    await writeFile(solutionPath, template, { flag: "wx" });
   } catch (error) {
     if (error instanceof Error && "code" in error && error.code === "EEXIST") {
       throw new Error(`${year} day ${dayName} is already initialized.`);
@@ -73,41 +87,148 @@ async function runTests(
   year: string,
   dayNumber: string,
   selectedPart?: PartName,
-): Promise<number> {
-  const day = await loadDay(year, dayNumber);
+): Promise<TestSummary> {
   const dayName = String(Number(dayNumber)).padStart(2, "0");
   const dayDirectory = resolve(root, "years", year, "days", dayName);
-  let count = 0;
+  const samples = await loadSamples(resolve(dayDirectory, "samples"));
+  const summary: TestSummary = { passed: 0, failed: 0 };
+  const failures: TestFailure[] = [];
 
-  const parts: readonly (readonly [PartName, DayDefinition["part1"]])[] =
-    selectedPart
-      ? [[selectedPart, day[selectedPart]]]
-      : [
-          ["part1", day.part1],
-          ["part2", day.part2],
-        ];
-  for (const [partName, part] of parts) {
-    for (const [index, test] of (part.tests ?? []).entries()) {
-      const rawInput =
-        "sampleFile" in test
-          ? await readFile(
-              resolve(dayDirectory, "samples", test.sampleFile),
-              "utf8",
-            )
-          : test.input;
-      const input = day.trimTestInputs ? dedent(rawInput) : rawInput;
-      const actual = await part.solution(input);
-      assert.deepStrictEqual(
-        actual,
-        test.expected,
-        `${year} day ${dayName} ${partName} sample ${index + 1}`,
-      );
-      count++;
+  const parts: readonly PartName[] = selectedPart
+    ? [selectedPart]
+    : ["part1", "part2"];
+  for (const partName of parts) {
+    const solution = await loadPart(year, dayNumber, partName);
+    for (const sample of samples) {
+      if (!Object.hasOwn(sample.expected, partName)) continue;
+      let actual: unknown;
+      try {
+        actual = await solution(sample.input);
+      } catch (error) {
+        failures.push({
+          part: partName,
+          sample: sample.name,
+          expected: sample.expected[partName],
+          actual: `threw ${formatError(error)}`,
+        });
+        summary.failed++;
+        continue;
+      }
+
+      const expected = sample.expected[partName];
+      if (isDeepStrictEqual(actual, expected)) {
+        summary.passed++;
+      } else {
+        failures.push({
+          part: partName,
+          sample: sample.name,
+          expected,
+          actual,
+        });
+        summary.failed++;
+      }
     }
   }
 
-  console.log(`${year} day ${dayName}: ${count} sample tests passed`);
-  return count;
+  if (summary.failed === 0) {
+    console.log(`${year} day ${dayName}: ${summary.passed} sample tests passed`);
+  } else {
+    for (const partName of parts) {
+      const partFailures = failures.filter(
+        (failure) => failure.part === partName,
+      );
+      if (partFailures.length === 0) continue;
+      console.log(`${year} day ${dayName} ${partName} failures`);
+      console.table(
+        partFailures.map((failure) => ({
+          Sample: failure.sample,
+          expected: formatTableValue(failure.expected),
+          actual: formatTableValue(failure.actual),
+        })),
+      );
+    }
+    console.log(`${summary.passed} passed, ${summary.failed} failed`);
+  }
+  return summary;
+}
+
+function formatValue(value: unknown): string {
+  return inspect(value, {
+    breakLength: 100,
+    colors: false,
+    compact: true,
+    depth: 4,
+    maxArrayLength: 10,
+    maxStringLength: 100,
+  });
+}
+
+function formatTableValue(value: unknown): unknown {
+  if (value === null || typeof value !== "object") return value;
+  const formatted = formatValue(value).replace(/\r?\n/g, "\\n");
+  return formatted.length > 60 ? `${formatted.slice(0, 57)}...` : formatted;
+}
+
+function formatError(error: unknown): string {
+  return error instanceof Error
+    ? `${error.name}: ${error.message}`
+    : formatValue(error);
+}
+
+async function loadSamples(samplesDirectory: string): Promise<Sample[]> {
+  let entries;
+  try {
+    entries = await readdir(samplesDirectory, { withFileTypes: true });
+  } catch (error) {
+    if (isMissingFile(error)) return [];
+    throw error;
+  }
+
+  const files = entries
+    .filter((entry) => entry.isFile() && !entry.name.startsWith("."))
+    .map((entry) => entry.name)
+    .sort((first, second) =>
+      first.localeCompare(second, undefined, { numeric: true }),
+    );
+  return Promise.all(
+    files.map(async (name) =>
+      parseSample(name, await readFile(resolve(samplesDirectory, name), "utf8")),
+    ),
+  );
+}
+
+function parseSample(name: string, contents: string): Sample {
+  const normalized = contents.replace(/\r\n/g, "\n");
+  const separator = normalized.indexOf("\n---\n", 4);
+  if (!normalized.startsWith("---\n") || separator < 0) {
+    throw new Error(`Invalid sample frontmatter in ${name}`);
+  }
+
+  const expected: Partial<Record<PartName, unknown>> = {};
+  for (const line of normalized.slice(4, separator).split("\n")) {
+    const match = /^(part1|part2):\s*(.+)$/.exec(line);
+    if (!match) throw new Error(`Invalid sample answer in ${name}: ${line}`);
+    const partName = match[1] === "part1" ? "part1" : "part2";
+    if (Object.hasOwn(expected, partName)) {
+      throw new Error(`Duplicate ${partName} answer in sample ${name}`);
+    }
+    try {
+      expected[partName] = JSON.parse(match[2]);
+    } catch (error) {
+      throw new Error(`Invalid ${partName} answer in sample ${name}`, {
+        cause: error,
+      });
+    }
+  }
+  if (Object.keys(expected).length === 0) {
+    throw new Error(`Sample ${name} has no expected answers`);
+  }
+
+  return {
+    name,
+    input: dedent(normalized.slice(separator + 5)),
+    expected,
+  };
 }
 
 function dedent(input: string): string {
@@ -122,10 +243,18 @@ function dedent(input: string): string {
   return lines.map((line) => line.slice(indentation)).join("\n");
 }
 
-async function runAllTests(year?: string, day?: string): Promise<void> {
+async function runAllTests(
+  year?: string,
+  day?: string,
+  selectedPart?: PartName,
+): Promise<void> {
   if (year && day) {
-    await runTests(year, day);
+    const summary = await runTests(year, day, selectedPart);
+    printTestSummary(summary);
     return;
+  }
+  if (selectedPart) {
+    throw new Error("Specify a year and day when selecting a test part.");
   }
 
   const years = year
@@ -134,7 +263,7 @@ async function runAllTests(year?: string, day?: string): Promise<void> {
         .filter((entry) => entry.isDirectory())
         .map((entry) => entry.name)
         .sort();
-  let total = 0;
+  const total: TestSummary = { passed: 0, failed: 0 };
   for (const currentYear of years) {
     const days = day
       ? [day]
@@ -147,10 +276,21 @@ async function runAllTests(year?: string, day?: string): Promise<void> {
           .map((entry) => entry.name)
           .sort();
     for (const currentDay of days) {
-      total += await runTests(currentYear, currentDay);
+      const summary = await runTests(currentYear, currentDay, selectedPart);
+      total.passed += summary.passed;
+      total.failed += summary.failed;
     }
   }
-  console.log(`Total sample tests: ${total}`);
+  printTestSummary(total);
+}
+
+function printTestSummary(summary: TestSummary): void {
+  if (summary.failed === 0) {
+    console.log(`Total: ${summary.passed} sample tests passed`);
+  } else {
+    console.log(`Total: ${summary.passed} passed, ${summary.failed} failed`);
+    process.exitCode = 1;
+  }
 }
 
 async function solveDay(
@@ -170,21 +310,17 @@ async function solveDay(
     throw new Error("Usage: pnpm solve <year> <day> [part: 1|2]");
   }
 
-  const day = await loadDay(year, dayNumber);
   const dayName = String(Number(dayNumber)).padStart(2, "0");
 
   const input = await readInput(year, dayNumber);
   const timings: Partial<Record<PartName, number>> = {};
-  const parts: readonly (readonly [PartName, DayDefinition["part1"]])[] =
-    selectedPart
-      ? [[selectedPart, day[selectedPart]]]
-      : [
-          ["part1", day.part1],
-          ["part2", day.part2],
-        ];
-  for (const [partName, part] of parts) {
+  const parts: readonly PartName[] = selectedPart
+    ? [selectedPart]
+    : ["part1", "part2"];
+  for (const partName of parts) {
+    const solution = await loadPart(year, dayNumber, partName);
     const startedAt = performance.now();
-    const answer = await part.solution(input);
+    const answer = await solution(input);
     const elapsed = performance.now() - startedAt;
     if (answer === undefined) {
       throw new Error(`${year} day ${dayName} ${partName} returned no answer`);
@@ -365,9 +501,9 @@ async function submitAnswer(
     throw new Error("Usage: pnpm submit <year> <day> <part: 1|2>");
   }
 
-  const definition = await loadDay(year, day);
+  const solution = await loadPart(year, day, partName);
   const input = await readInput(year, day);
-  const answer = await definition[partName].solution(input);
+  const answer = await solution(input);
   if (
     answer === undefined ||
     (typeof answer !== "string" &&
@@ -428,17 +564,35 @@ async function submitAnswer(
   console.log(message);
 }
 
-const [mode, year, day, part] = process.argv.slice(2);
-if (mode === "start" && year && day) {
-  await initializeDay(year, day);
-} else if (mode === "test") {
-  await runAllTests(year, day);
-} else if (mode === "solve" && year && day) {
-  await solveDay(year, day, part);
-} else if (mode === "submit" && year && day && part) {
-  await submitAnswer(year, day, part);
-} else {
-  throw new Error(
-    "Usage: pnpm start <year> <day> | pnpm test [year] [day] | pnpm solve <year> <day> [part: 1|2] | pnpm submit <year> <day> <part: 1|2>",
-  );
+async function main(): Promise<void> {
+  const [mode, year, day, part] = process.argv.slice(2);
+  if (mode === "start" && year && day) {
+    await initializeDay(year, day);
+  } else if (mode === "test") {
+    const selectedPart: PartName | undefined =
+      part === undefined
+        ? undefined
+        : part === "1"
+          ? "part1"
+          : part === "2"
+            ? "part2"
+            : undefined;
+    if (part !== undefined && (!selectedPart || !year || !day)) {
+      throw new Error("Usage: pnpm test [year] [day] [part: 1|2]");
+    }
+    await runAllTests(year, day, selectedPart);
+  } else if (mode === "solve" && year && day) {
+    await solveDay(year, day, part);
+  } else if (mode === "submit" && year && day && part) {
+    await submitAnswer(year, day, part);
+  } else {
+    throw new Error(
+      "Usage: pnpm start <year> <day> | pnpm test [year] [day] [part: 1|2] | pnpm solve <year> <day> [part: 1|2] | pnpm submit <year> <day> <part: 1|2>",
+    );
+  }
 }
+
+main().catch((error: unknown) => {
+  console.error(formatError(error));
+  process.exitCode = 1;
+});

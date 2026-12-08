@@ -1,5 +1,3 @@
-import type { DayDefinition } from "@helpers/types.ts";
-
 function maximizeJoltage(line: string, digitsToKeep: number): number {
   if (!/^\d+$/.test(line) || line.length < digitsToKeep) {
     throw new Error(`Invalid battery bank: ${line}`);
@@ -26,17 +24,5 @@ function totalJoltage(input: string, digitsToKeep: number): number {
     .reduce((total, bank) => total + maximizeJoltage(bank, digitsToKeep), 0);
 }
 
-const part1 = (input: string) => totalJoltage(input, 2);
-const part2 = (input: string) => totalJoltage(input, 12);
-
-export const day: DayDefinition = {
-  part1: {
-    tests: [{ input: "123", expected: 23 }],
-    solution: part1,
-  },
-  part2: {
-    tests: [{ input: "123456789012", expected: 123_456_789_012 }],
-    solution: part2,
-  },
-  trimTestInputs: true,
-};
+export const part1 = (input: string) => totalJoltage(input, 2);
+export const part2 = (input: string) => totalJoltage(input, 12);

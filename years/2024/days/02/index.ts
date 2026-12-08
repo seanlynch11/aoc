@@ -1,8 +1,6 @@
-import type { DayDefinition } from "@helpers/types.ts";
-
 const parseInput = (rawInput: string) => rawInput;
 
-const part1 = (rawInput: string) => {
+export const part1 = (rawInput: string) => {
   const input = parseInput(rawInput);
   return input.split("\n").reduce((sum, row) => {
     let lastNum;
@@ -72,90 +70,10 @@ const testRow = (row: string[], canSkip = true): boolean => {
   return true;
 };
 
-const part2 = (rawInput: string) => {
+export const part2 = (rawInput: string) => {
   const input = parseInput(rawInput);
   return input.split("\n").reduce((sum, row) => {
     const parsedRow = row.match(/\d+/g) ?? [];
     return testRow(parsedRow, true) ? ++sum : sum;
   }, 0);
-};
-
-export const day: DayDefinition = {
-  part1: {
-    tests: [
-      {
-        input: `
-          7 6 4 2 1
-          1 2 7 8 9
-          9 7 6 2 1
-          1 3 2 4 5
-          8 6 4 4 1
-          1 3 6 7 9
-        `,
-        expected: 2,
-      },
-    ],
-    solution: part1,
-  },
-  part2: {
-    tests: [
-      {
-        input: `
-          7 6 4 2 1
-          1 2 7 8 9
-        `,
-        expected: 1,
-      },
-      {
-        input: `
-          9 7 6 2 1
-        `,
-        expected: 0,
-      },
-      {
-        input: `
-          1 3 2 4 5
-        `,
-        expected: 1,
-      },
-      {
-        input: `
-          8 6 4 4 1
-        `,
-        expected: 1,
-      },
-      {
-        input: `
-          1 3 6 7 9
-        `,
-        expected: 1,
-      },
-      {
-        input: `
-          7 6 8 9 10
-        `,
-        expected: 1,
-      },
-      {
-        input: `
-          7 7 8 9 10
-        `,
-        expected: 1,
-      },
-      {
-        input: `
-          7 6 6 9 10
-        `,
-        expected: 0,
-      },
-      {
-        input: `
-          7 6 8 9 6
-        `,
-        expected: 0,
-      },
-    ],
-    solution: part2,
-  },
-  trimTestInputs: true,
 };

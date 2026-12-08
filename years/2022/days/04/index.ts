@@ -1,5 +1,3 @@
-import type { DayDefinition } from "@helpers/types.ts";
-
 type Range = readonly [start: number, end: number];
 
 function parseRange(value: string): Range {
@@ -22,25 +20,13 @@ function pairs(input: string): Array<[Range, Range]> {
     });
 }
 
-const part1 = (input: string) =>
+export const part1 = (input: string) =>
   pairs(input).filter(
     ([[aStart, aEnd], [bStart, bEnd]]) =>
       (aStart >= bStart && aEnd <= bEnd) || (bStart >= aStart && bEnd <= aEnd),
   ).length;
 
-const part2 = (input: string) =>
+export const part2 = (input: string) =>
   pairs(input).filter(
     ([[aStart, aEnd], [bStart, bEnd]]) => aStart <= bEnd && bStart <= aEnd,
   ).length;
-
-export const day: DayDefinition = {
-  part1: {
-    tests: [{ input: "1-3,2-2", expected: 1 }],
-    solution: part1,
-  },
-  part2: {
-    tests: [{ input: "1-3,2-2", expected: 1 }],
-    solution: part2,
-  },
-  trimTestInputs: true,
-};

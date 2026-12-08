@@ -26,11 +26,12 @@ pnpm start 2025 3
 ```
 
 This creates `years/<year>/days/<day>/index.ts` from
-[`template/template.ts`](./template/template.ts). Day numbers are zero-padded
-in the folder name. The command does not download input, run tests, or execute
+[`template/template.ts`](./template/template.ts) and a `samples/` directory.
+The index exports `part1` and `part2` functions. Day numbers are zero-padded in
+the folder name. The command does not download input, run tests, or execute
 either solution. It refuses to overwrite an existing `index.ts`.
 
-### `pnpm test [year] [day]`
+### `pnpm test [year] [day] [part]`
 
 Run sample tests without reading real input or contacting Advent of Code:
 
@@ -38,11 +39,26 @@ Run sample tests without reading real input or contacting Advent of Code:
 pnpm test
 pnpm test 2025
 pnpm test 2025 3
+pnpm test 2025 3 2
 ```
 
 With no arguments, tests run for every available day. Pass a year to test all
-days in that year, or pass both year and day to test one problem. Tests are
-declared in each day's `index.ts`; a failure exits the command with an error.
+days in that year, or pass both year and day to test one problem. Add `1` or
+`2` to run only that part's tests. Every file in a day's `samples/` directory
+is a sample; put expected answers in frontmatter and the raw puzzle input below
+the separator:
+
+```text
+---
+part1: 42
+part2: "#"
+---
+paste the sample input here
+```
+
+Answer values use JSON syntax. Sample inputs are trimmed automatically. Each
+part runs the samples that define an expected value for it; a failure exits the
+command with an error.
 
 ### `pnpm solve <year> <day> [part]`
 
@@ -56,8 +72,8 @@ pnpm solve 2025 3 2
 Without `part`, the command runs both parts. Supply `1` or `2` to run only that
 part. It reads `years/<year>/days/<day>/input.txt`; if missing, it downloads
 the input from Advent of Code and saves it there. An existing input is reused.
-Downloading requires the session setup described below. `solve` does not run
-sample tests, so use `pnpm test <year> <day>` separately when desired.
+Downloading requires the session setup described below. `solve` does not run sample tests, so use `pnpm test <year> <day>` separately
+when desired.
 
 Each part's solution runtime is measured separately and printed with its
 answer. The timings are saved in the `Solution timings` section of

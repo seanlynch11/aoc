@@ -1,5 +1,3 @@
-import type { DayDefinition } from "@helpers/types.ts";
-
 const shapeScore: Record<string, number> = { X: 1, Y: 2, Z: 3 };
 const opponentScore: Record<string, number> = { A: 1, B: 2, C: 3 };
 
@@ -14,7 +12,7 @@ function rounds(input: string): Array<[string, string]> {
     });
 }
 
-const part1 = (input: string) =>
+export const part1 = (input: string) =>
   rounds(input).reduce((total, [opponent, player]) => {
     const theirs = opponentScore[opponent];
     const mine = shapeScore[player];
@@ -23,7 +21,7 @@ const part1 = (input: string) =>
     return total + mine + outcome;
   }, 0);
 
-const part2 = (input: string) =>
+export const part2 = (input: string) =>
   rounds(input).reduce((total, [opponent, outcome]) => {
     const theirs = opponentScore[opponent];
     if (!theirs || !["X", "Y", "Z"].includes(outcome)) {
@@ -38,15 +36,3 @@ const part2 = (input: string) =>
     const score = outcome === "X" ? 0 : outcome === "Y" ? 3 : 6;
     return total + mine + score;
   }, 0);
-
-export const day: DayDefinition = {
-  part1: {
-    tests: [{ input: "A Y", expected: 8 }],
-    solution: part1,
-  },
-  part2: {
-    tests: [{ input: "A Y", expected: 4 }],
-    solution: part2,
-  },
-  trimTestInputs: true,
-};

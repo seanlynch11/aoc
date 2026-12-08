@@ -1,5 +1,3 @@
-import type { DayDefinition } from "@helpers/types.ts";
-
 type Directory = {
   files: number;
   children: Map<string, Directory>;
@@ -44,12 +42,12 @@ function directorySizes(input: string): number[] {
   return sizes;
 }
 
-const part1 = (input: string) =>
+export const part1 = (input: string) =>
   directorySizes(input)
     .filter((size) => size <= 100_000)
     .reduce((sum, size) => sum + size, 0);
 
-const part2 = (input: string) => {
+export const part2 = (input: string) => {
   const sizes = directorySizes(input);
   const rootSize = Math.max(...sizes);
   const needed = 30_000_000 - (70_000_000 - rootSize);
@@ -57,19 +55,4 @@ const part2 = (input: string) => {
   if (!Number.isFinite(candidate))
     throw new Error("No directory can free enough space.");
   return candidate;
-};
-
-const sample =
-  "$ cd /\n$ ls\n69999980 rootfile\ndir a\n$ cd a\n$ ls\n10 childfile";
-
-export const day: DayDefinition = {
-  part1: {
-    tests: [{ input: sample, expected: 10 }],
-    solution: part1,
-  },
-  part2: {
-    tests: [{ input: sample, expected: 69_999_990 }],
-    solution: part2,
-  },
-  trimTestInputs: true,
 };

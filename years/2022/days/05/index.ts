@@ -1,5 +1,3 @@
-import type { DayDefinition } from "@helpers/types.ts";
-
 type Move = { count: number; from: number; to: number };
 
 function parseInput(input: string): { stacks: string[][]; moves: Move[] } {
@@ -43,19 +41,5 @@ function rearrange(input: string, preserveOrder: boolean): string {
   return stacks.map((stack) => stack.at(-1) ?? "").join("");
 }
 
-const part1 = (input: string) => rearrange(input, false);
-const part2 = (input: string) => rearrange(input, true);
-
-const sample = "[A] [C]\n[B] [D]\n 1   2\n\nmove 2 from 1 to 2";
-
-export const day: DayDefinition = {
-  part1: {
-    tests: [{ input: sample, expected: "B" }],
-    solution: part1,
-  },
-  part2: {
-    tests: [{ input: sample, expected: "A" }],
-    solution: part2,
-  },
-  trimTestInputs: true,
-};
+export const part1 = (input: string) => rearrange(input, false);
+export const part2 = (input: string) => rearrange(input, true);

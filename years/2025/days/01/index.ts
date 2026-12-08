@@ -1,8 +1,6 @@
-import type { DayDefinition } from "@helpers/types.ts";
-
 const parseInput = (rawInput: string) => rawInput;
 
-const part1 = (rawInput: string) => {
+export const part1 = (rawInput: string) => {
   const input = parseInput(rawInput);
   const lines = input.split("\n");
   let sum = 50;
@@ -18,7 +16,7 @@ const part1 = (rawInput: string) => {
   return zeros.toString();
 };
 
-const part2 = (rawInput: string) => {
+export const part2 = (rawInput: string) => {
   const input = parseInput(rawInput);
   const lines = input.split("\n");
   let sum = 50;
@@ -38,57 +36,4 @@ const part2 = (rawInput: string) => {
     sum = (100 + relativeSum) % 100;
   }
   return zeros.toString();
-};
-
-export const day: DayDefinition = {
-  part1: {
-    tests: [
-      {
-        input: `L68
-L30
-R48
-L5
-R60
-L55
-L1
-L99
-R14
-L82`,
-        expected: "3",
-      },
-    ],
-    solution: part1,
-  },
-  part2: {
-    tests: [
-      {
-        input: `L68
-L30
-R48
-L5
-R60
-L55
-L1
-L99
-R14
-L82`,
-        expected: "6",
-      },
-      {
-        input: `L68
-L30
-R148
-L5
-R60
-L55
-L1
-L99
-R14
-L82`,
-        expected: "7",
-      },
-    ],
-    solution: part2,
-  },
-  trimTestInputs: true,
 };

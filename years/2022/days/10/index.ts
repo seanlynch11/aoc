@@ -1,5 +1,3 @@
-import type { DayDefinition } from "@helpers/types.ts";
-
 function registerValues(input: string): number[] {
   let register = 1;
   const values: number[] = [];
@@ -19,7 +17,7 @@ function registerValues(input: string): number[] {
   return values;
 }
 
-const part1 = (input: string) =>
+export const part1 = (input: string) =>
   registerValues(input).reduce((total, register, index) => {
     const cycle = index + 1;
     return cycle >= 20 && (cycle - 20) % 40 === 0
@@ -27,7 +25,7 @@ const part1 = (input: string) =>
       : total;
   }, 0);
 
-const part2 = (input: string) => {
+export const part2 = (input: string) => {
   const pixels = registerValues(input).map((register, index) =>
     Math.abs((index % 40) - register) <= 1 ? "#" : ".",
   );
@@ -36,16 +34,4 @@ const part2 = (input: string) => {
     rows.push(pixels.slice(index, index + 40).join(""));
   }
   return rows.join("\n");
-};
-
-export const day: DayDefinition = {
-  part1: {
-    tests: [{ input: "noop", expected: 0 }],
-    solution: part1,
-  },
-  part2: {
-    tests: [{ input: "noop", expected: "#" }],
-    solution: part2,
-  },
-  trimTestInputs: true,
 };

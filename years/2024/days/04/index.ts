@@ -1,5 +1,3 @@
-import type { DayDefinition } from "@helpers/types.ts";
-
 const parseInput = (rawInput: string) => rawInput;
 
 type Position = {
@@ -91,7 +89,7 @@ const searchForLetter = (
   return foundDirections;
 };
 
-const part1 = (rawInput: string) => {
+export const part1 = (rawInput: string) => {
   const input = parseInput(rawInput);
   let total = 0;
   grid = input.split("\n").map((row) => row.split(""));
@@ -131,7 +129,7 @@ const searchForXMAS = ({ rowIdx, colIdx }: Position): boolean => {
 };
 
 // Find the number of A's which have 2 M's and 2 S's on opposite sides
-const part2 = (rawInput: string) => {
+export const part2 = (rawInput: string) => {
   const input = parseInput(rawInput);
   let total = 0;
   grid = input.split("\n").map((row) => row.split(""));
@@ -147,48 +145,4 @@ const part2 = (rawInput: string) => {
   });
 
   return total;
-};
-
-export const day: DayDefinition = {
-  part1: {
-    tests: [
-      {
-        input: `
-          MMMSXXMASM
-          MSAMXMSMSA
-          AMXSXMAAMM
-          MSAMASMSMX
-          XMASAMXAMM
-          XXAMMXXAMA
-          SMSMSASXSS
-          SAXAMASAAA
-          MAMMMXMMMM
-          MXMXAXMASX
-        `,
-        expected: 18,
-      },
-    ],
-    solution: part1,
-  },
-  part2: {
-    tests: [
-      {
-        input: `
-          MMMSXXMASM
-          MSAMXMSMSA
-          AMXSXMAAMM
-          MSAMASMSMX
-          XMASAMXAMM
-          XXAMMXXAMA
-          SMSMSASXSS
-          SAXAMASAAA
-          MAMMMXMMMM
-          MXMXAXMASX
-        `,
-        expected: 9,
-      },
-    ],
-    solution: part2,
-  },
-  trimTestInputs: true,
 };

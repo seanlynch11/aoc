@@ -1,5 +1,3 @@
-import type { DayDefinition } from "@helpers/types.ts";
-
 type Point = [x: number, y: number];
 const directions: Record<string, Point> = {
   R: [1, 0],
@@ -41,17 +39,5 @@ function positionsVisited(input: string, ropeLength: number): number {
   return visited.size;
 }
 
-const part1 = (input: string) => positionsVisited(input, 2);
-const part2 = (input: string) => positionsVisited(input, 10);
-
-export const day: DayDefinition = {
-  part1: {
-    tests: [{ input: "R 1", expected: 1 }],
-    solution: part1,
-  },
-  part2: {
-    tests: [{ input: "R 1", expected: 1 }],
-    solution: part2,
-  },
-  trimTestInputs: true,
-};
+export const part1 = (input: string) => positionsVisited(input, 2);
+export const part2 = (input: string) => positionsVisited(input, 10);

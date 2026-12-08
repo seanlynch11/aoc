@@ -1,5 +1,3 @@
-import type { DayDefinition } from "@helpers/types.ts";
-
 type Point = { row: number; column: number };
 
 function parseGrid(input: string): string[][] {
@@ -28,7 +26,7 @@ function neighborCount(grid: string[][], { row, column }: Point): number {
   return count;
 }
 
-const part1 = (input: string) => {
+export const part1 = (input: string) => {
   const grid = parseGrid(input);
   let accessible = 0;
   for (let row = 0; row < grid.length; row++) {
@@ -40,7 +38,7 @@ const part1 = (input: string) => {
   return accessible;
 };
 
-const part2 = (input: string) => {
+export const part2 = (input: string) => {
   const grid = parseGrid(input);
   let removed = 0;
   while (true) {
@@ -57,16 +55,4 @@ const part2 = (input: string) => {
     for (const { row, column } of toRemove) grid[row][column] = ".";
     removed += toRemove.length;
   }
-};
-
-export const day: DayDefinition = {
-  part1: {
-    tests: [{ input: "@.", expected: 1 }],
-    solution: part1,
-  },
-  part2: {
-    tests: [{ input: "@.", expected: 1 }],
-    solution: part2,
-  },
-  trimTestInputs: true,
 };

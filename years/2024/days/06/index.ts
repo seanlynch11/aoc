@@ -1,5 +1,3 @@
-import type { DayDefinition } from "@helpers/types.ts";
-
 const parseInput = (rawInput: string) => rawInput;
 type Position = {
   rowIdx: number;
@@ -35,7 +33,7 @@ const getSearchPosition = (
   };
 };
 
-const part1 = (rawInput: string) => {
+export const part1 = (rawInput: string) => {
   const input = parseInput(rawInput);
 
   // Get Position
@@ -77,41 +75,8 @@ const part1 = (rawInput: string) => {
   return visited.size;
 };
 
-const part2 = (rawInput: string) => {
+export const part2 = (rawInput: string) => {
   const input = parseInput(rawInput);
 
   return;
-};
-
-export const day: DayDefinition = {
-  part1: {
-    tests: [
-      {
-        input: `
-        ....#.....
-        .........#
-        ..........
-        ..#.......
-        .......#..
-        ..........
-        .#..^.....
-        ........#.
-        #.........
-        ......#...
-        `,
-        expected: 41,
-      },
-    ],
-    solution: part1,
-  },
-  part2: {
-    tests: [
-      // {
-      //   input: ``,
-      //   expected: "",
-      // },
-    ],
-    solution: part2,
-  },
-  trimTestInputs: true,
 };

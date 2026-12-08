@@ -1,0 +1,11 @@
+---
+part1: 10
+part2: 69999990
+---
+$ cd /
+$ ls
+69999980 rootfile
+dir a
+$ cd a
+$ ls
+10 childfile

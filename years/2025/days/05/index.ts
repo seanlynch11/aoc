@@ -1,5 +1,3 @@
-import type { DayDefinition } from "@helpers/types.ts";
-
 type Range = { start: number; end: number };
 
 function parseInput(input: string): { ranges: Range[]; ids: number[] } {
@@ -23,14 +21,14 @@ function parseInput(input: string): { ranges: Range[]; ids: number[] } {
   return { ranges, ids };
 }
 
-const part1 = (input: string) => {
+export const part1 = (input: string) => {
   const { ranges, ids } = parseInput(input);
   return ids.filter((id) =>
     ranges.some(({ start, end }) => id >= start && id <= end),
   ).length;
 };
 
-const part2 = (input: string) => {
+export const part2 = (input: string) => {
   const { ranges } = parseInput(input);
   const sorted = ranges.toSorted((a, b) => a.start - b.start);
   const merged: Range[] = [];
@@ -43,18 +41,4 @@ const part2 = (input: string) => {
     }
   }
   return merged.reduce((total, { start, end }) => total + end - start + 1, 0);
-};
-
-const sample = "1-3\n6-8\n\n2\n5\n7";
-
-export const day: DayDefinition = {
-  part1: {
-    tests: [{ input: sample, expected: 2 }],
-    solution: part1,
-  },
-  part2: {
-    tests: [{ input: sample, expected: 6 }],
-    solution: part2,
-  },
-  trimTestInputs: true,
 };

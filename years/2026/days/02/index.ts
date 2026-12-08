@@ -1,5 +1,3 @@
-import type { DayDefinition } from "@helpers/types.ts";
-
 const parseInput = (rawInput: string) => rawInput;
 
 type letter = "r" | "o" | "y" | "g" | "b" | "v";
@@ -30,12 +28,12 @@ const partPosition = (input: letter[]) => {
 
   return position;
 };
-const part1 = (rawInput: string) => {
+export const part1 = (rawInput: string) => {
   const input = parseInput(rawInput).split("") as letter[];
   return partPosition(input);
 };
 
-const part2 = (rawInput: string) => {
+export const part2 = (rawInput: string) => {
   const input = (parseInput(rawInput).split("") as letter[]).toSorted(
     (a, b) => {
       const bOrder = sortOrder[b];
@@ -45,46 +43,4 @@ const part2 = (rawInput: string) => {
   );
 
   return partPosition(input);
-};
-
-export const day: DayDefinition = {
-  part1: {
-    tests: [
-      {
-        input: `roygbv`,
-        expected: 11,
-      },
-      {
-        input: `vbgyor`,
-        expected: 30,
-      },
-      {
-        input: `vvvvvv`,
-        expected: 35,
-      },
-    ],
-    solution: part1,
-  },
-  part2: {
-    tests: [
-      {
-        input: `rybryb`,
-        expected: 32,
-      },
-      {
-        input: `vrvbvg`,
-        expected: 33,
-      },
-      {
-        input: `groovyyoyo`,
-        expected: 55,
-      },
-      {
-        input: `roygbvroygbvroygbv`,
-        expected: 103,
-      },
-    ],
-    solution: part2,
-  },
-  trimTestInputs: true,
 };

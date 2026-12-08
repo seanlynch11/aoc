@@ -1,5 +1,3 @@
-import type { DayDefinition } from "@helpers/types.ts";
-
 const parseInput = (rawInput: string) => rawInput;
 
 type Order = {
@@ -30,7 +28,7 @@ const buildOrderLookup = (orders: string) => {
   return orderLookup;
 };
 
-const part1 = (rawInput: string) => {
+export const part1 = (rawInput: string) => {
   const input = parseInput(rawInput);
   const [orders, updates] = input.split("\n\n");
 
@@ -60,7 +58,7 @@ const part1 = (rawInput: string) => {
   return total;
 };
 
-const part2 = (rawInput: string) => {
+export const part2 = (rawInput: string) => {
   const input = parseInput(rawInput);
   const [orders, updates] = input.split("\n\n");
 
@@ -102,84 +100,4 @@ const part2 = (rawInput: string) => {
     });
 
   return total;
-};
-
-export const day: DayDefinition = {
-  part1: {
-    tests: [
-      {
-        input: `
-          47|53
-          97|13
-          97|61
-          97|47
-          75|29
-          61|13
-          75|53
-          29|13
-          97|29
-          53|29
-          61|53
-          97|53
-          61|29
-          47|13
-          75|47
-          97|75
-          47|61
-          75|61
-          47|29
-          75|13
-          53|13
-
-          75,47,61,53,29
-          97,61,53,29,13
-          75,29,13
-          75,97,47,61,53
-          61,13,29
-          97,13,75,29,47
-        `,
-        expected: 143,
-      },
-    ],
-    solution: part1,
-  },
-  part2: {
-    tests: [
-      {
-        input: `
-          47|53
-          97|13
-          97|61
-          97|47
-          75|29
-          61|13
-          75|53
-          29|13
-          97|29
-          53|29
-          61|53
-          97|53
-          61|29
-          47|13
-          75|47
-          97|75
-          47|61
-          75|61
-          47|29
-          75|13
-          53|13
-
-          75,47,61,53,29
-          97,61,53,29,13
-          75,29,13
-          75,97,47,61,53
-          61,13,29
-          97,13,75,29,47
-        `,
-        expected: 123,
-      },
-    ],
-    solution: part2,
-  },
-  trimTestInputs: true,
 };

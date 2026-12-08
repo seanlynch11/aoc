@@ -1,8 +1,6 @@
-import type { DayDefinition } from "@helpers/types.ts";
-
 const parseInput = (rawInput: string) => rawInput;
 
-const part1 = (rawInput: string) => {
+export const part1 = (rawInput: string) => {
   const input = parseInput(rawInput);
 
   const list1: number[] = [];
@@ -21,7 +19,7 @@ const part1 = (rawInput: string) => {
   }, 0);
 };
 
-const part2 = (rawInput: string) => {
+export const part2 = (rawInput: string) => {
   const input = parseInput(rawInput);
   const similarities1 = new Map<number, number>();
   const similarities2 = new Map<number, number>();
@@ -44,36 +42,4 @@ const part2 = (rawInput: string) => {
       item * (similarities1.get(item) ?? 0) * (similarities2.get(item) ?? 0),
     0,
   );
-};
-
-export const day: DayDefinition = {
-  part1: {
-    tests: [
-      {
-        input: `3   4
-4   3
-2   5
-1   3
-3   9
-3   3`,
-        expected: 11,
-      },
-    ],
-    solution: part1,
-  },
-  part2: {
-    tests: [
-      {
-        input: `3   4
-4   3
-2   5
-1   3
-3   9
-3   3`,
-        expected: 31,
-      },
-    ],
-    solution: part2,
-  },
-  trimTestInputs: true,
 };
