@@ -8,12 +8,7 @@
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
-    "types": ["node"],
-    "paths": {
-      "@helpers/*": ["./helpers/*"],
-      "@template/*": ["./template/*"],
-      "@years/*": ["./years/*"]
-    }
+    "types": ["node"]
   },
   "include": ["helpers/**/*.ts", "template/**/*.ts", "years/**/*.ts"]
 }

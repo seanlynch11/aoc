@@ -1,4 +1,4 @@
-import type { Point } from "@helpers/types.ts";
+import type { Point } from "#helpers/types.ts";
 
 /**
  * Splits a string input into an array of lines.

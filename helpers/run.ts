@@ -5,7 +5,7 @@ import { dirname, resolve } from "node:path";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { inspect, isDeepStrictEqual } from "node:util";
-import type { Solver } from "@helpers/types.ts";
+import type { Solver } from "#helpers/types.ts";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 type PartName = "part1" | "part2";
