@@ -1,4 +1,4 @@
-import type { DayDefinition } from "../../../../helpers/utils.ts";
+import type { DayDefinition } from "@helpers/types.ts";
 
 function markerPosition(input: string, size: number): number {
   const stream = input.trim();

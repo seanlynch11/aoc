@@ -1,4 +1,4 @@
-import type { DayDefinition } from "../../../../helpers/utils.ts";
+import type { DayDefinition } from "@helpers/types.ts";
 
 const parseInput = (rawInput: string) => rawInput;
 
@@ -9,7 +9,7 @@ type Order = {
 
 const buildOrderLookup = (orders: string) => {
   const orderLookup = new Map<string, Order>();
-  orders.split('\n').forEach((order) => {
+  orders.split("\n").forEach((order) => {
     const [before, after] = order.match(/\d+/g) ?? [];
     if (before === undefined || after === undefined) return;
     if (!orderLookup.has(before)) {
@@ -32,12 +32,12 @@ const buildOrderLookup = (orders: string) => {
 
 const part1 = (rawInput: string) => {
   const input = parseInput(rawInput);
-  const [orders, updates] = input.split('\n\n');
+  const [orders, updates] = input.split("\n\n");
 
   const orderLookup = buildOrderLookup(orders);
 
   let total = 0;
-  updates.split('\n').forEach((update) => {
+  updates.split("\n").forEach((update) => {
     const updateList = update.match(/\d+/g);
     if (!updateList) {
       return;
@@ -62,12 +62,12 @@ const part1 = (rawInput: string) => {
 
 const part2 = (rawInput: string) => {
   const input = parseInput(rawInput);
-  const [orders, updates] = input.split('\n\n');
+  const [orders, updates] = input.split("\n\n");
 
   const orderLookup = buildOrderLookup(orders);
 
   let total = 0;
-  const badUpdates = updates.split('\n').map((update) => {
+  const badUpdates = updates.split("\n").map((update) => {
     const updateList = update.match(/\d+/g);
     if (!updateList) {
       return;

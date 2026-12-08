@@ -1,4 +1,4 @@
-import type { DayDefinition } from "../../../../helpers/utils.ts";
+import type { DayDefinition } from "@helpers/types.ts";
 
 function registerValues(input: string): number[] {
   let register = 1;
@@ -8,7 +8,8 @@ function registerValues(input: string): number[] {
       values.push(register);
     } else if (instruction.startsWith("addx ")) {
       const value = Number(instruction.slice(5));
-      if (!Number.isFinite(value)) throw new Error(`Invalid instruction: ${instruction}`);
+      if (!Number.isFinite(value))
+        throw new Error(`Invalid instruction: ${instruction}`);
       values.push(register, register);
       register += value;
     } else {

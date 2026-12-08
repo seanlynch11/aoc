@@ -1,4 +1,4 @@
-import type { DayDefinition } from "../../../../helpers/utils.ts";
+import type { DayDefinition } from "@helpers/types.ts";
 
 function priority(item: string): number {
   const code = item.charCodeAt(0);
@@ -25,15 +25,14 @@ const part1 = (input: string) =>
       if (!Number.isInteger(midpoint)) throw new Error("Sack has odd length.");
       return (
         total +
-        priority(
-          commonItem([sack.slice(0, midpoint), sack.slice(midpoint)]),
-        )
+        priority(commonItem([sack.slice(0, midpoint), sack.slice(midpoint)]))
       );
     }, 0);
 
 const part2 = (input: string) => {
   const sacks = input.trim().split(/\r?\n/);
-  if (sacks.length % 3 !== 0) throw new Error("Expected complete groups of 3 sacks.");
+  if (sacks.length % 3 !== 0)
+    throw new Error("Expected complete groups of 3 sacks.");
   let total = 0;
   for (let index = 0; index < sacks.length; index += 3) {
     total += priority(commonItem(sacks.slice(index, index + 3)));

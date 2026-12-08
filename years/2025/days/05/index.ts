@@ -1,10 +1,11 @@
-import type { DayDefinition } from "../../../../helpers/utils.ts";
+import type { DayDefinition } from "@helpers/types.ts";
 
 type Range = { start: number; end: number };
 
 function parseInput(input: string): { ranges: Range[]; ids: number[] } {
   const [rawRanges, rawIds] = input.trim().split(/\r?\n\r?\n/);
-  if (!rawRanges || rawIds === undefined) throw new Error("Invalid inventory input.");
+  if (!rawRanges || rawIds === undefined)
+    throw new Error("Invalid inventory input.");
 
   const ranges = rawRanges.split(/\r?\n/).map((line) => {
     const match = /^(\d+)-(\d+)$/.exec(line);

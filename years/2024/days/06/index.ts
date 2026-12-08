@@ -1,4 +1,4 @@
-import type { DayDefinition } from "../../../../helpers/utils.ts";
+import type { DayDefinition } from "@helpers/types.ts";
 
 const parseInput = (rawInput: string) => rawInput;
 type Position = {
@@ -6,7 +6,7 @@ type Position = {
   colIdx: number;
 };
 type Grid = string[][];
-type Direction = 'N' | 'W' | 'E' | 'S';
+type Direction = "N" | "W" | "E" | "S";
 
 let grid: string[][];
 let rowMax: number;
@@ -19,10 +19,10 @@ const DIRECTION_SEARCH_LOOKUP = {
   E: { dRow: 0, dCol: 1 },
 };
 const NEXT_DIRECTION: Record<Direction, Direction> = {
-  N: 'E',
-  E: 'S',
-  S: 'W',
-  W: 'N',
+  N: "E",
+  E: "S",
+  S: "W",
+  W: "N",
 };
 
 const getSearchPosition = (
@@ -40,12 +40,12 @@ const part1 = (rawInput: string) => {
 
   // Get Position
   let position: Position | undefined;
-  grid = input.split('\n').map((row, rowIdx) => {
-    let colIdx = row.indexOf('^');
+  grid = input.split("\n").map((row, rowIdx) => {
+    let colIdx = row.indexOf("^");
     if (colIdx >= 0) {
       position = { rowIdx, colIdx };
     }
-    return row.split('');
+    return row.split("");
   });
   if (!position) {
     return;
@@ -56,7 +56,7 @@ const part1 = (rawInput: string) => {
   // March
   let visited = new Set<string>();
   visited.add(`${position.rowIdx}|${position.colIdx}`);
-  let direction: Direction = 'N';
+  let direction: Direction = "N";
   let nextPosition = getSearchPosition(position, direction);
   while (
     nextPosition.rowIdx <= rowMax &&
@@ -64,7 +64,7 @@ const part1 = (rawInput: string) => {
     nextPosition.colIdx <= colMax &&
     nextPosition.colIdx >= 0
   ) {
-    if (['.', '^'].includes(grid[nextPosition.rowIdx][nextPosition.colIdx])) {
+    if ([".", "^"].includes(grid[nextPosition.rowIdx][nextPosition.colIdx])) {
       visited.add(`${nextPosition.rowIdx}|${nextPosition.colIdx}`);
       position = nextPosition;
       nextPosition = getSearchPosition(nextPosition, direction);

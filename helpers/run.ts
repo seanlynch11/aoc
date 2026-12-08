@@ -1,17 +1,11 @@
 import assert from "node:assert/strict";
 import { constants as fsConstants, existsSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
-import {
-  access,
-  mkdir,
-  readFile,
-  readdir,
-  writeFile,
-} from "node:fs/promises";
+import { access, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import type { DayDefinition } from "./utils.ts";
+import type { DayDefinition } from "@helpers/types.ts";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 type PartName = "part1" | "part2";
@@ -42,7 +36,14 @@ function getDayName(year: string, day: string): string {
 }
 
 function getInputPath(year: string, day: string): string {
-  return resolve(root, "years", year, "days", getDayName(year, day), "input.txt");
+  return resolve(
+    root,
+    "years",
+    year,
+    "days",
+    getDayName(year, day),
+    "input.txt",
+  );
 }
 
 async function initializeDay(year: string, day: string): Promise<void> {
@@ -86,11 +87,13 @@ async function runTests(
         ];
   for (const [partName, part] of parts) {
     for (const [index, test] of (part.tests ?? []).entries()) {
-      const input = day.trimTestInputs
-        ? dedent(test.input)
-        : test.input;
+      const input = day.trimTestInputs ? dedent(test.input) : test.input;
       const actual = await part.solution(input);
-      assert.deepStrictEqual(actual, test.expected, `${year} day ${dayName} ${partName} sample ${index + 1}`);
+      assert.deepStrictEqual(
+        actual,
+        test.expected,
+        `${year} day ${dayName} ${partName} sample ${index + 1}`,
+      );
       count++;
     }
   }
@@ -127,9 +130,11 @@ async function runAllTests(year?: string, day?: string): Promise<void> {
   for (const currentYear of years) {
     const days = day
       ? [day]
-      : (await readdir(resolve(root, "years", currentYear, "days"), {
-          withFileTypes: true,
-        }))
+      : (
+          await readdir(resolve(root, "years", currentYear, "days"), {
+            withFileTypes: true,
+          })
+        )
           .filter((entry) => entry.isDirectory())
           .map((entry) => entry.name)
           .sort();
@@ -204,19 +209,17 @@ async function updateTimingReadme(
   const endMarker = "<!-- TIMINGS:END -->";
   const sectionPattern = /<!-- TIMINGS:START -->[\s\S]*?<!-- TIMINGS:END -->/;
   const existingSection = readme.match(sectionPattern)?.[0];
-  if (!existingSection && (readme.includes(startMarker) || readme.includes(endMarker))) {
+  if (
+    !existingSection &&
+    (readme.includes(startMarker) || readme.includes(endMarker))
+  ) {
     throw new Error(`Invalid timing markers in ${readmePath}`);
   }
 
-  const rows = new Map<
-    string,
-    { part1: string; part2: string }
-  >();
+  const rows = new Map<string, { part1: string; part2: string }>();
   for (const line of existingSection?.split("\n") ?? []) {
     const [, existingDay, part1, part2] =
-      /^\|\s*(\d{2})\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|$/.exec(
-        line,
-      ) ?? [];
+      /^\|\s*(\d{2})\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|$/.exec(line) ?? [];
     if (existingDay && part1 && part2) {
       rows.set(existingDay, { part1, part2 });
     }
@@ -238,10 +241,7 @@ async function updateTimingReadme(
     "| --- | ---: | ---: |",
     ...[...rows.entries()]
       .sort(([first], [second]) => Number(first) - Number(second))
-      .map(
-        ([day, timing]) =>
-          `| ${day} | ${timing.part1} | ${timing.part2} |`,
-      ),
+      .map(([day, timing]) => `| ${day} | ${timing.part1} | ${timing.part2} |`),
     endMarker,
   ].join("\n");
   const updatedReadme = existingSection
@@ -263,11 +263,7 @@ function sessionKey(): string {
 }
 
 function isMissingFile(error: unknown): boolean {
-  return (
-    error instanceof Error &&
-    "code" in error &&
-    error.code === "ENOENT"
-  );
+  return error instanceof Error && "code" in error && error.code === "ENOENT";
 }
 
 async function requestInput(year: string, day: string): Promise<string> {
@@ -332,9 +328,14 @@ async function confirmSubmission(
   answer: string,
 ): Promise<boolean> {
   if (!process.stdin.isTTY || !process.stdout.isTTY) {
-    throw new Error("Submission requires an interactive terminal for confirmation.");
+    throw new Error(
+      "Submission requires an interactive terminal for confirmation.",
+    );
   }
-  const prompt = createInterface({ input: process.stdin, output: process.stdout });
+  const prompt = createInterface({
+    input: process.stdin,
+    output: process.stdout,
+  });
   try {
     const response = await prompt.question(
       `Submit ${year} day ${String(Number(day)).padStart(2, "0")} ${part} answer "${answer}"? [y/N] `,
@@ -367,7 +368,9 @@ async function submitAnswer(
     (typeof answer === "number" && !Number.isFinite(answer)) ||
     String(answer).trim() === ""
   ) {
-    throw new Error(`${year} day ${getDayName(year, day)} ${partName} returned no valid answer.`);
+    throw new Error(
+      `${year} day ${getDayName(year, day)} ${partName} returned no valid answer.`,
+    );
   }
 
   const key = sessionKey();

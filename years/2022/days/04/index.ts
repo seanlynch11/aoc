@@ -1,4 +1,4 @@
-import type { DayDefinition } from "../../../../helpers/utils.ts";
+import type { DayDefinition } from "@helpers/types.ts";
 
 type Range = readonly [start: number, end: number];
 
@@ -16,7 +16,8 @@ function pairs(input: string): Array<[Range, Range]> {
     .split(/\r?\n/)
     .map((line) => {
       const [first, second] = line.split(",");
-      if (!first || !second) throw new Error(`Invalid assignment pair: ${line}`);
+      if (!first || !second)
+        throw new Error(`Invalid assignment pair: ${line}`);
       return [parseRange(first), parseRange(second)];
     });
 }
@@ -24,14 +25,12 @@ function pairs(input: string): Array<[Range, Range]> {
 const part1 = (input: string) =>
   pairs(input).filter(
     ([[aStart, aEnd], [bStart, bEnd]]) =>
-      (aStart >= bStart && aEnd <= bEnd) ||
-      (bStart >= aStart && bEnd <= aEnd),
+      (aStart >= bStart && aEnd <= bEnd) || (bStart >= aStart && bEnd <= aEnd),
   ).length;
 
 const part2 = (input: string) =>
   pairs(input).filter(
-    ([[aStart, aEnd], [bStart, bEnd]]) =>
-      aStart <= bEnd && bStart <= aEnd,
+    ([[aStart, aEnd], [bStart, bEnd]]) => aStart <= bEnd && bStart <= aEnd,
   ).length;
 
 export const day: DayDefinition = {

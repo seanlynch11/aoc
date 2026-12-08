@@ -1,4 +1,4 @@
-import type { DayDefinition } from "../../../../helpers/utils.ts";
+import type { DayDefinition } from "@helpers/types.ts";
 
 type Directory = {
   files: number;
@@ -54,11 +54,13 @@ const part2 = (input: string) => {
   const rootSize = Math.max(...sizes);
   const needed = 30_000_000 - (70_000_000 - rootSize);
   const candidate = Math.min(...sizes.filter((size) => size >= needed));
-  if (!Number.isFinite(candidate)) throw new Error("No directory can free enough space.");
+  if (!Number.isFinite(candidate))
+    throw new Error("No directory can free enough space.");
   return candidate;
 };
 
-const sample = "$ cd /\n$ ls\n69999980 rootfile\ndir a\n$ cd a\n$ ls\n10 childfile";
+const sample =
+  "$ cd /\n$ ls\n69999980 rootfile\ndir a\n$ cd a\n$ ls\n10 childfile";
 
 export const day: DayDefinition = {
   part1: {

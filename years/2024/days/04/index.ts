@@ -1,4 +1,4 @@
-import type { DayDefinition } from "../../../../helpers/utils.ts";
+import type { DayDefinition } from "@helpers/types.ts";
 
 const parseInput = (rawInput: string) => rawInput;
 
@@ -7,9 +7,9 @@ type Position = {
   colIdx: number;
 };
 type Grid = string[][];
-type Direction = 'NW' | 'N' | 'NE' | 'W' | 'E' | 'SW' | 'S' | 'SE';
-const DIRECTIONS: Direction[] = ['NW', 'N', 'NE', 'W', 'E', 'SW', 'S', 'SE'];
-const XMAS = 'XMAS';
+type Direction = "NW" | "N" | "NE" | "W" | "E" | "SW" | "S" | "SE";
+const DIRECTIONS: Direction[] = ["NW", "N", "NE", "W", "E", "SW", "S", "SE"];
+const XMAS = "XMAS";
 
 let grid: Grid;
 let rowMax: number;
@@ -56,7 +56,7 @@ const isNextLetterInDirection = (
   const searchPosition = getSearchPosition({ rowIdx, colIdx }, direction);
   return (
     checkForLetter(searchPosition, letter) &&
-    (letter === 'S' ||
+    (letter === "S" ||
       isNextLetterInDirection(
         searchPosition,
         direction,
@@ -72,16 +72,16 @@ const searchForLetter = (
   let directions = [...DIRECTIONS];
   const numRemaining = 4 - XMAS.indexOf(letter);
   if (rowIdx < numRemaining) {
-    directions = directions.filter((direction) => !direction.includes('N'));
+    directions = directions.filter((direction) => !direction.includes("N"));
   }
   if (colIdx < numRemaining) {
-    directions = directions.filter((direction) => !direction.includes('W'));
+    directions = directions.filter((direction) => !direction.includes("W"));
   }
   if (rowIdx > rowMax - numRemaining) {
-    directions = directions.filter((direction) => !direction.includes('S'));
+    directions = directions.filter((direction) => !direction.includes("S"));
   }
   if (colIdx > colMax - numRemaining) {
-    directions = directions.filter((direction) => !direction.includes('E'));
+    directions = directions.filter((direction) => !direction.includes("E"));
   }
 
   let foundDirections = directions.filter((direction) =>
@@ -94,14 +94,14 @@ const searchForLetter = (
 const part1 = (rawInput: string) => {
   const input = parseInput(rawInput);
   let total = 0;
-  grid = input.split('\n').map((row) => row.split(''));
+  grid = input.split("\n").map((row) => row.split(""));
   rowMax = grid.length - 1;
   colMax = grid[0].length - 1;
 
   grid.forEach((row, rowIdx) => {
     row.forEach((letter, colIdx) => {
-      if (letter === 'X') {
-        total += searchForLetter({ rowIdx, colIdx }, 'M').length;
+      if (letter === "X") {
+        total += searchForLetter({ rowIdx, colIdx }, "M").length;
       }
     });
   });
@@ -111,22 +111,22 @@ const part1 = (rawInput: string) => {
 
 const searchForXMAS = ({ rowIdx, colIdx }: Position): boolean => {
   return (
-    ((checkForLetter(getSearchPosition({ rowIdx, colIdx }, 'NW'), 'S') ||
-      checkForLetter(getSearchPosition({ rowIdx, colIdx }, 'SE'), 'S')) &&
-      (checkForLetter(getSearchPosition({ rowIdx, colIdx }, 'NE'), 'S') ||
-        checkForLetter(getSearchPosition({ rowIdx, colIdx }, 'SW'), 'S')) &&
-      (checkForLetter(getSearchPosition({ rowIdx, colIdx }, 'SE'), 'M') ||
-        checkForLetter(getSearchPosition({ rowIdx, colIdx }, 'NW'), 'M')) &&
-      (checkForLetter(getSearchPosition({ rowIdx, colIdx }, 'SW'), 'M') ||
-        checkForLetter(getSearchPosition({ rowIdx, colIdx }, 'NE'), 'M'))) ||
-    ((checkForLetter(getSearchPosition({ rowIdx, colIdx }, 'NE'), 'S') ||
-      checkForLetter(getSearchPosition({ rowIdx, colIdx }, 'SW'), 'S')) &&
-      (checkForLetter(getSearchPosition({ rowIdx, colIdx }, 'NW'), 'S') ||
-        checkForLetter(getSearchPosition({ rowIdx, colIdx }, 'SE'), 'S')) &&
-      (checkForLetter(getSearchPosition({ rowIdx, colIdx }, 'SW'), 'M') ||
-        checkForLetter(getSearchPosition({ rowIdx, colIdx }, 'NE'), 'M')) &&
-      (checkForLetter(getSearchPosition({ rowIdx, colIdx }, 'SE'), 'M') ||
-        checkForLetter(getSearchPosition({ rowIdx, colIdx }, 'NW'), 'M')))
+    ((checkForLetter(getSearchPosition({ rowIdx, colIdx }, "NW"), "S") ||
+      checkForLetter(getSearchPosition({ rowIdx, colIdx }, "SE"), "S")) &&
+      (checkForLetter(getSearchPosition({ rowIdx, colIdx }, "NE"), "S") ||
+        checkForLetter(getSearchPosition({ rowIdx, colIdx }, "SW"), "S")) &&
+      (checkForLetter(getSearchPosition({ rowIdx, colIdx }, "SE"), "M") ||
+        checkForLetter(getSearchPosition({ rowIdx, colIdx }, "NW"), "M")) &&
+      (checkForLetter(getSearchPosition({ rowIdx, colIdx }, "SW"), "M") ||
+        checkForLetter(getSearchPosition({ rowIdx, colIdx }, "NE"), "M"))) ||
+    ((checkForLetter(getSearchPosition({ rowIdx, colIdx }, "NE"), "S") ||
+      checkForLetter(getSearchPosition({ rowIdx, colIdx }, "SW"), "S")) &&
+      (checkForLetter(getSearchPosition({ rowIdx, colIdx }, "NW"), "S") ||
+        checkForLetter(getSearchPosition({ rowIdx, colIdx }, "SE"), "S")) &&
+      (checkForLetter(getSearchPosition({ rowIdx, colIdx }, "SW"), "M") ||
+        checkForLetter(getSearchPosition({ rowIdx, colIdx }, "NE"), "M")) &&
+      (checkForLetter(getSearchPosition({ rowIdx, colIdx }, "SE"), "M") ||
+        checkForLetter(getSearchPosition({ rowIdx, colIdx }, "NW"), "M")))
   );
 };
 
@@ -134,13 +134,13 @@ const searchForXMAS = ({ rowIdx, colIdx }: Position): boolean => {
 const part2 = (rawInput: string) => {
   const input = parseInput(rawInput);
   let total = 0;
-  grid = input.split('\n').map((row) => row.split(''));
+  grid = input.split("\n").map((row) => row.split(""));
   rowMax = grid.length - 1;
   colMax = grid[0].length - 1;
 
   grid.forEach((row, rowIdx) => {
     row.forEach((letter, colIdx) => {
-      if (letter === 'A' && searchForXMAS({ rowIdx, colIdx })) {
+      if (letter === "A" && searchForXMAS({ rowIdx, colIdx })) {
         total++;
       }
     });

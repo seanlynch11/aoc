@@ -1,4 +1,4 @@
-import type { DayDefinition } from "../../../../helpers/utils.ts";
+import type { DayDefinition } from "@helpers/types.ts";
 
 function parseGrid(input: string): number[][] {
   return input
@@ -36,7 +36,10 @@ const part2 = (input: string) => {
       const directions: number[][] = [
         trees[row].slice(0, column).reverse(),
         trees[row].slice(column + 1),
-        trees.slice(0, row).map((line) => line[column]).reverse(),
+        trees
+          .slice(0, row)
+          .map((line) => line[column])
+          .reverse(),
         trees.slice(row + 1).map((line) => line[column]),
       ];
       const score = directions.reduce((total, direction) => {

@@ -1,10 +1,10 @@
-import type { DayDefinition } from "../../../../helpers/utils.ts";
+import type { DayDefinition } from "@helpers/types.ts";
 
 const parseInput = (rawInput: string) => rawInput;
 
 const part1 = (rawInput: string) => {
   const input = parseInput(rawInput);
-  return input.split('\n').reduce((sum, row) => {
+  return input.split("\n").reduce((sum, row) => {
     let lastNum;
     let lastDiff;
     for (const item of row.match(/\d+/g) ?? []) {
@@ -74,7 +74,7 @@ const testRow = (row: string[], canSkip = true): boolean => {
 
 const part2 = (rawInput: string) => {
   const input = parseInput(rawInput);
-  return input.split('\n').reduce((sum, row) => {
+  return input.split("\n").reduce((sum, row) => {
     const parsedRow = row.match(/\d+/g) ?? [];
     return testRow(parsedRow, true) ? ++sum : sum;
   }, 0);

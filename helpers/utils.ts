@@ -1,22 +1,4 @@
-export type Solver = (input: string) => unknown | Promise<unknown>;
-
-export interface TestCase {
-  input: string;
-  expected: unknown;
-}
-
-export interface Part {
-  solution: Solver;
-  tests?: TestCase[];
-}
-
-export interface DayDefinition {
-  part1: Part;
-  part2: Part;
-  trimTestInputs?: boolean;
-}
-
-export type Point = readonly [row: number, column: number];
+import type { Point } from "@helpers/types.ts";
 
 export function lines(input: string): string[] {
   return input.trim().split(/\r?\n/);

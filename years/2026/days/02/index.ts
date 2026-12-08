@@ -1,19 +1,26 @@
-import type { DayDefinition } from "../../../../helpers/utils.ts";
+import type { DayDefinition } from "@helpers/types.ts";
 
 const parseInput = (rawInput: string) => rawInput;
 
-type letter = "r" | 'o' | 'y' | 'g' | 'b' | 'v'
+type letter = "r" | "o" | "y" | "g" | "b" | "v";
 
-const order: Record<letter, number> = { 'r': 0, 'o': 1, 'y': 2, 'g': 3, 'b': 4, 'v': 5 }
-const sortOrder: Record<letter, number> = { 'r': 6, 'o': 1, 'y': 2, 'g': 3, 'b': 4, 'v': 5 }
+const order: Record<letter, number> = { r: 0, o: 1, y: 2, g: 3, b: 4, v: 5 };
+const sortOrder: Record<letter, number> = {
+  r: 6,
+  o: 1,
+  y: 2,
+  g: 3,
+  b: 4,
+  v: 5,
+};
 
 const partPosition = (input: letter[]) => {
   let position = 0;
-  let current: letter = 'r';
+  let current: letter = "r";
   let next: letter | undefined;
   while (input.length) {
     next = input.shift();
-    if (!next) break
+    if (!next) break;
     const nextOrder = order[next];
     const currentOrder = order[current];
     const diff = nextOrder - currentOrder;
@@ -22,19 +29,20 @@ const partPosition = (input: letter[]) => {
   }
 
   return position;
-}
+};
 const part1 = (rawInput: string) => {
-  const input = parseInput(rawInput).split('') as letter[];
+  const input = parseInput(rawInput).split("") as letter[];
   return partPosition(input);
 };
 
 const part2 = (rawInput: string) => {
-  const input = (parseInput(rawInput).split('') as letter[]).toSorted((a, b) => {
-    const bOrder = sortOrder[b];
-    const aOrder = sortOrder[a];
-    return bOrder - aOrder;
-
-  });
+  const input = (parseInput(rawInput).split("") as letter[]).toSorted(
+    (a, b) => {
+      const bOrder = sortOrder[b];
+      const aOrder = sortOrder[a];
+      return bOrder - aOrder;
+    },
+  );
 
   return partPosition(input);
 };

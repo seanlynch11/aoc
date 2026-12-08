@@ -1,4 +1,4 @@
-import type { DayDefinition } from "../../../../helpers/utils.ts";
+import type { DayDefinition } from "@helpers/types.ts";
 
 const parseInput = (rawInput: string) => rawInput;
 
@@ -20,7 +20,7 @@ const testValues = (
 const part1 = (rawInput: string) => {
   const input = parseInput(rawInput);
   const lines = input
-    .split('\n')
+    .split("\n")
     .map((line) => line.match(/\d+/g)?.map((value) => parseInt(value)));
 
   const total = lines.reduce((tot, numbers) => {
@@ -48,13 +48,13 @@ const testOperations = (
   return (
     testOperations(goal, [...items], prevTotal * nextVal) ||
     testOperations(goal, [...items], prevTotal + nextVal) ||
-    testOperations(goal, [...items], parseInt('' + prevTotal + nextVal))
+    testOperations(goal, [...items], parseInt("" + prevTotal + nextVal))
   );
 };
 const part2 = (rawInput: string) => {
   const input = parseInput(rawInput);
   const lines = input
-    .split('\n')
+    .split("\n")
     .map((line) => line.match(/\d+/g)?.map((value) => parseInt(value)));
 
   const total = lines.reduce((tot, numbers) => {

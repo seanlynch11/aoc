@@ -1,4 +1,4 @@
-import type { DayDefinition } from "../../../../helpers/utils.ts";
+import type { DayDefinition } from "@helpers/types.ts";
 
 type Move = { count: number; from: number; to: number };
 
@@ -21,7 +21,8 @@ function parseInput(input: string): { stacks: string[][]; moves: Move[] } {
     .filter(Boolean)
     .map((line) => {
       const values = line.match(/\d+/g)?.map(Number);
-      if (!values || values.length !== 3) throw new Error(`Invalid move: ${line}`);
+      if (!values || values.length !== 3)
+        throw new Error(`Invalid move: ${line}`);
       const [count, from, to] = values;
       return { count, from: from - 1, to: to - 1 };
     });

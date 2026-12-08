@@ -1,9 +1,12 @@
-import type { DayDefinition } from "../../../../helpers/utils.ts";
+import type { DayDefinition } from "@helpers/types.ts";
 
 type Point = { row: number; column: number };
 
 function parseGrid(input: string): string[][] {
-  return input.trim().split(/\r?\n/).map((line) => [...line]);
+  return input
+    .trim()
+    .split(/\r?\n/)
+    .map((line) => [...line]);
 }
 
 function isRoll(grid: string[][], { row, column }: Point): boolean {
@@ -15,7 +18,9 @@ function neighborCount(grid: string[][], { row, column }: Point): number {
   for (let rowOffset = -1; rowOffset <= 1; rowOffset++) {
     for (let columnOffset = -1; columnOffset <= 1; columnOffset++) {
       if (rowOffset === 0 && columnOffset === 0) continue;
-      if (isRoll(grid, { row: row + rowOffset, column: column + columnOffset })) {
+      if (
+        isRoll(grid, { row: row + rowOffset, column: column + columnOffset })
+      ) {
         count++;
       }
     }

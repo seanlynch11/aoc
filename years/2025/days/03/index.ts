@@ -1,4 +1,4 @@
-import type { DayDefinition } from "../../../../helpers/utils.ts";
+import type { DayDefinition } from "@helpers/types.ts";
 
 function maximizeJoltage(line: string, digitsToKeep: number): number {
   if (!/^\d+$/.test(line) || line.length < digitsToKeep) {

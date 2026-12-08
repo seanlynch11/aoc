@@ -1,4 +1,4 @@
-import type { DayDefinition } from "../../../../helpers/utils.ts";
+import type { DayDefinition } from "@helpers/types.ts";
 
 const parseInput = (rawInput: string) => rawInput;
 
@@ -18,7 +18,7 @@ const part2 = (rawInput: string) => {
   const total = matches?.reduce((sum, match) => {
     if (match === "don't()") {
       active = false;
-    } else if (match === 'do()') {
+    } else if (match === "do()") {
       active = true;
     } else {
       if (active) {

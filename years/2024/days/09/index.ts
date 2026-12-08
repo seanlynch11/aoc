@@ -1,10 +1,10 @@
-import type { DayDefinition } from "../../../../helpers/utils.ts";
+import type { DayDefinition } from "@helpers/types.ts";
 
 const parseInput = (rawInput: string) => rawInput;
 
 const part1 = (rawInput: string) => {
   const input = parseInput(rawInput);
-  let parsedInput = input.split('').map((x) => parseInt(x));
+  let parsedInput = input.split("").map((x) => parseInt(x));
   let result: number[] = [];
   let fragmentIdx = parsedInput.length - 1 - ((parsedInput.length - 1) % 2);
 
@@ -31,7 +31,7 @@ const part1 = (rawInput: string) => {
 
 const part2 = (rawInput: string) => {
   const input = parseInput(rawInput);
-  let parsedInput = input.split('').map((x) => parseInt(x));
+  let parsedInput = input.split("").map((x) => parseInt(x));
   let result: number[] = [];
   let searchStartIdx = parsedInput.length - 1 - ((parsedInput.length - 1) % 2);
 

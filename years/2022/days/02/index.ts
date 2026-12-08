@@ -1,4 +1,4 @@
-import type { DayDefinition } from "../../../../helpers/utils.ts";
+import type { DayDefinition } from "@helpers/types.ts";
 
 const shapeScore: Record<string, number> = { X: 1, Y: 2, Z: 3 };
 const opponentScore: Record<string, number> = { A: 1, B: 2, C: 3 };

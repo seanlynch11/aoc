@@ -1,4 +1,4 @@
-import type { DayDefinition } from "../../../../helpers/utils.ts";
+import type { DayDefinition } from "@helpers/types.ts";
 
 const parseInput = (rawInput: string) => rawInput;
 
@@ -13,12 +13,12 @@ const part1 = (rawInput: string) => {
   const input = parseInput(rawInput);
   const antinodes = new Set();
   const nodes = new Map<string, antenna[]>();
-  const grid = input.split('\n').map((line) => line.split(''));
+  const grid = input.split("\n").map((line) => line.split(""));
   const rowMax = grid.length - 1;
   const colMax = grid[0].length - 1;
   grid.forEach((line, row) => {
     line.forEach((item, col) => {
-      if (item !== '.') {
+      if (item !== ".") {
         if (!nodes.has(item)) {
           nodes.set(item, []);
         }
@@ -59,12 +59,12 @@ const part2 = (rawInput: string) => {
   const input = parseInput(rawInput);
   const antinodes = new Set();
   const nodes = new Map<string, antenna[]>();
-  const grid = input.split('\n').map((line) => line.split(''));
+  const grid = input.split("\n").map((line) => line.split(""));
   const rowMax = grid.length - 1;
   const colMax = grid[0].length - 1;
   grid.forEach((line, row) => {
     line.forEach((item, col) => {
-      if (item !== '.') {
+      if (item !== ".") {
         antinodes.add(`${row}|${col}`);
         if (!nodes.has(item)) {
           nodes.set(item, []);

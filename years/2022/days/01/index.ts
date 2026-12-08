@@ -1,13 +1,11 @@
-import type { DayDefinition } from "../../../../helpers/utils.ts";
+import type { DayDefinition } from "@helpers/types.ts";
 
 function calorieTotals(input: string): number[] {
   return input
     .trim()
     .split(/\r?\n\s*\r?\n/)
     .map((group) =>
-      group
-        .split(/\r?\n/)
-        .reduce((total, value) => total + Number(value), 0),
+      group.split(/\r?\n/).reduce((total, value) => total + Number(value), 0),
     );
 }
 

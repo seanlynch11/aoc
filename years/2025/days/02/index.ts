@@ -1,4 +1,4 @@
-import type { DayDefinition } from "../../../../helpers/utils.ts";
+import type { DayDefinition } from "@helpers/types.ts";
 import { sample1 } from "./samples.ts";
 
 const parseInput = (rawInput: string) => rawInput;
