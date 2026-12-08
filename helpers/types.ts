@@ -1,9 +1,8 @@
 export type Solver = (input: string) => unknown | Promise<unknown>;
 
-export interface TestCase {
-  input: string;
-  expected: unknown;
-}
+export type TestCase =
+  | { input: string; expected: unknown }
+  | { sampleFile: string; expected: unknown };
 
 export interface Part {
   solution: Solver;

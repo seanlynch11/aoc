@@ -3,7 +3,7 @@ import type { DayDefinition } from "@helpers/types.ts";
 export const day: DayDefinition = {
   part1: {
     tests: [
-      // { input: "example input", expected: 0 },
+      // { sampleFile: "1", expected: 0 },
     ],
     solution: (input: string) => {
       const lines = input.trim().split(/\r?\n/);

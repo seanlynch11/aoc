@@ -76,6 +76,7 @@ async function runTests(
 ): Promise<number> {
   const day = await loadDay(year, dayNumber);
   const dayName = String(Number(dayNumber)).padStart(2, "0");
+  const dayDirectory = resolve(root, "years", year, "days", dayName);
   let count = 0;
 
   const parts: readonly (readonly [PartName, DayDefinition["part1"]])[] =
@@ -87,7 +88,14 @@ async function runTests(
         ];
   for (const [partName, part] of parts) {
     for (const [index, test] of (part.tests ?? []).entries()) {
-      const input = day.trimTestInputs ? dedent(test.input) : test.input;
+      const rawInput =
+        "sampleFile" in test
+          ? await readFile(
+              resolve(dayDirectory, "samples", test.sampleFile),
+              "utf8",
+            )
+          : test.input;
+      const input = day.trimTestInputs ? dedent(rawInput) : rawInput;
       const actual = await part.solution(input);
       assert.deepStrictEqual(
         actual,
