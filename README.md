@@ -31,7 +31,7 @@ The index exports `part1` and `part2` functions. Day numbers are zero-padded in
 the folder name. The command does not download input, run tests, or execute
 either solution. It refuses to overwrite an existing `index.ts`.
 
-### `pnpm test [year] [day] [part]`
+### `pnpm test [year] [day] [part] [sample]`
 
 Run sample tests without reading real input or contacting Advent of Code:
 
@@ -40,13 +40,15 @@ pnpm test
 pnpm test 2025
 pnpm test 2025 3
 pnpm test 2025 3 2
+pnpm test 2025 3 2 1
 ```
 
 With no arguments, tests run for every available day. Pass a year to test all
 days in that year, or pass both year and day to test one problem. Add `1` or
-`2` to run only that part's tests. Every file in a day's `samples/` directory
-is a sample; put expected answers in frontmatter and the raw puzzle input below
-the separator:
+`2` to run only that part's tests. Add a sample name as the final argument to
+run only that sample for the selected part. Every file in a day's `samples/`
+directory is a sample; put expected answers in frontmatter and the raw puzzle
+input below the separator:
 
 ```text
 ---

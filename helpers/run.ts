@@ -9,6 +9,7 @@ import type { Solver } from "@helpers/types.ts";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 type PartName = "part1" | "part2";
+type RunnerColor = "cyan" | "green" | "red" | "magenta";
 type Sample = {
   name: string;
   input: string;
@@ -18,6 +19,7 @@ type TestSummary = { passed: number; failed: number };
 type TestResult = {
   part: PartName;
   sample: string;
+  elapsedMs: number;
   result: "✅" | "❌";
   expected: unknown;
   actual: unknown;
@@ -88,40 +90,74 @@ async function runTests(
   year: string,
   dayNumber: string,
   selectedPart?: PartName,
+  selectedSample?: string,
 ): Promise<TestSummary> {
   const dayName = String(Number(dayNumber)).padStart(2, "0");
   const dayDirectory = resolve(root, "years", year, "days", dayName);
-  const samples = await loadSamples(resolve(dayDirectory, "samples"));
+  const allSamples = await loadSamples(resolve(dayDirectory, "samples"));
+  const samples =
+    selectedSample === undefined
+      ? allSamples
+      : allSamples.filter((sample) => sample.name === selectedSample);
+  if (selectedSample !== undefined && samples.length === 0) {
+    throw new Error(
+      `Sample ${selectedSample} not found for ${year} day ${dayName}.`,
+    );
+  }
+  if (
+    selectedSample !== undefined &&
+    selectedPart !== undefined &&
+    !Object.hasOwn(samples[0].expected, selectedPart)
+  ) {
+    throw new Error(
+      `Sample ${selectedSample} has no expected answer for ${selectedPart}.`,
+    );
+  }
   const summary: TestSummary = { passed: 0, failed: 0 };
   const results: TestResult[] = [];
 
   const parts: readonly PartName[] = selectedPart
     ? [selectedPart]
     : ["part1", "part2"];
+  let ranSample = false;
   for (const partName of parts) {
     const solution = await loadPart(year, dayNumber, partName);
     for (const sample of samples) {
       if (!Object.hasOwn(sample.expected, partName)) continue;
+      if (ranSample) console.log();
+      console.log(
+        colorizeRunnerOutput(
+          `Running ${year} day ${dayName} ${partName} sample ${sample.name}:`,
+          "cyan",
+        ),
+      );
+      ranSample = true;
+      const startedAt = performance.now();
       let actual: unknown;
       try {
         actual = await solution(sample.input);
       } catch (error) {
+        const elapsedMs = performance.now() - startedAt;
         results.push({
           part: partName,
           sample: sample.name,
+          elapsedMs,
           result: "❌",
           expected: sample.expected[partName],
           actual: `threw ${formatError(error)}`,
         });
         summary.failed++;
+        console.log(colorizeRunnerOutput("Done.", "green"));
         continue;
       }
 
+      const elapsedMs = performance.now() - startedAt;
       const expected = sample.expected[partName];
       if (isDeepStrictEqual(actual, expected)) {
         results.push({
           part: partName,
           sample: sample.name,
+          elapsedMs,
           result: "✅",
           expected,
           actual,
@@ -131,33 +167,64 @@ async function runTests(
         results.push({
           part: partName,
           sample: sample.name,
+          elapsedMs,
           result: "❌",
           expected,
           actual,
         });
         summary.failed++;
       }
+      console.log(colorizeRunnerOutput("Done.", "green"));
     }
   }
 
+  if (results.length > 0) console.log();
   let printedPartResults = false;
   for (const partName of parts) {
     const partResults = results.filter((result) => result.part === partName);
     if (partResults.length === 0) continue;
     if (printedPartResults) console.log();
-    console.log(`${year} day ${dayName} ${partName}`);
+    console.log(
+      colorizeRunnerOutput(`${year} day ${dayName} ${partName}`, "magenta"),
+    );
     console.table(
       partResults.map((result) => ({
         Sample: result.sample,
         expected: formatTableValue(result.expected),
         actual: formatTableValue(result.actual),
         Result: result.result,
+        "Time (ms)": Number(result.elapsedMs.toFixed(3)),
       })),
     );
     printedPartResults = true;
   }
-  console.log(`${summary.passed} passed, ${summary.failed} failed`);
+  console.log(
+    colorizeRunnerOutput(
+      `${summary.passed} passed, ${summary.failed} failed`,
+      summary.failed === 0 ? "green" : "red",
+    ),
+  );
   return summary;
+}
+
+function colorizeRunnerOutput(text: string, color: RunnerColor): string {
+  const forceColor = process.env.FORCE_COLOR;
+  if (
+    process.env.NO_COLOR !== undefined ||
+    process.env.NODE_DISABLE_COLORS !== undefined ||
+    forceColor === "0" ||
+    (!process.stdout.isTTY && forceColor === undefined)
+  ) {
+    return text;
+  }
+
+  const codes: Record<RunnerColor, string> = {
+    cyan: "1;36",
+    green: "1;32",
+    red: "1;31",
+    magenta: "1;35",
+  };
+  return `\u001b[${codes[color]}m${text}\u001b[0m`;
 }
 
 function formatValue(value: unknown): string {
@@ -255,9 +322,18 @@ async function runAllTests(
   year?: string,
   day?: string,
   selectedPart?: PartName,
+  selectedSample?: string,
 ): Promise<void> {
+  if (
+    selectedSample !== undefined &&
+    (!year || !day || !selectedPart)
+  ) {
+    throw new Error(
+      "Specify a year, day, and part when selecting a sample.",
+    );
+  }
   if (year && day) {
-    const summary = await runTests(year, day, selectedPart);
+    const summary = await runTests(year, day, selectedPart, selectedSample);
     if (summary.failed > 0) process.exitCode = 1;
     return;
   }
@@ -294,9 +370,19 @@ async function runAllTests(
 
 function printTestSummary(summary: TestSummary): void {
   if (summary.failed === 0) {
-    console.log(`Total: ${summary.passed} sample tests passed`);
+    console.log(
+      colorizeRunnerOutput(
+        `Total: ${summary.passed} sample tests passed`,
+        "green",
+      ),
+    );
   } else {
-    console.log(`Total: ${summary.passed} passed, ${summary.failed} failed`);
+    console.log(
+      colorizeRunnerOutput(
+        `Total: ${summary.passed} passed, ${summary.failed} failed`,
+        "red",
+      ),
+    );
     process.exitCode = 1;
   }
 }
@@ -573,7 +659,7 @@ async function submitAnswer(
 }
 
 async function main(): Promise<void> {
-  const [mode, year, day, part] = process.argv.slice(2);
+  const [mode, year, day, part, sample] = process.argv.slice(2);
   if (mode === "start" && year && day) {
     await initializeDay(year, day);
   } else if (mode === "test") {
@@ -585,17 +671,22 @@ async function main(): Promise<void> {
           : part === "2"
             ? "part2"
             : undefined;
-    if (part !== undefined && (!selectedPart || !year || !day)) {
-      throw new Error("Usage: pnpm test [year] [day] [part: 1|2]");
+    if (
+      (part !== undefined && (!selectedPart || !year || !day)) ||
+      (sample !== undefined && (!year || !day || !selectedPart))
+    ) {
+      throw new Error(
+        "Usage: pnpm test [year] [day] [part: 1|2] [sample]",
+      );
     }
-    await runAllTests(year, day, selectedPart);
+    await runAllTests(year, day, selectedPart, sample);
   } else if (mode === "solve" && year && day) {
     await solveDay(year, day, part);
   } else if (mode === "submit" && year && day && part) {
     await submitAnswer(year, day, part);
   } else {
     throw new Error(
-      "Usage: pnpm start <year> <day> | pnpm test [year] [day] [part: 1|2] | pnpm solve <year> <day> [part: 1|2] | pnpm submit <year> <day> <part: 1|2>",
+      "Usage: pnpm start <year> <day> | pnpm test [year] [day] [part: 1|2] [sample] | pnpm solve <year> <day> [part: 1|2] | pnpm submit <year> <day> <part: 1|2>",
     );
   }
 }
