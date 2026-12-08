@@ -77,8 +77,9 @@ the input from Advent of Code and saves it there. An existing input is reused.
 Downloading requires the session setup described below. `solve` does not run sample tests, so use `pnpm test <year> <day>` separately
 when desired.
 
-Each part's solution runtime is measured separately and printed with its
-answer. The timings are saved in the `Solution timings` section of
+Each part's solver logs are bracketed by colored `Running` and `Done` messages.
+`Done` includes that part's runtime, and its answer is printed separately. The
+timings are saved in the `Solution timings` section of
 `years/<year>/README.md`. Re-running a part updates only that part's timing;
 the other part's previous timing is preserved. Sample-test time, input
 loading, and README writing are not included in the solution timings.

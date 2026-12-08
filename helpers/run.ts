@@ -411,8 +411,16 @@ async function solveDay(
   const parts: readonly PartName[] = selectedPart
     ? [selectedPart]
     : ["part1", "part2"];
+  let printedPartOutput = false;
   for (const partName of parts) {
     const solution = await loadPart(year, dayNumber, partName);
+    if (printedPartOutput) console.log();
+    console.log(
+      colorizeRunnerOutput(
+        `Running ${year} day ${dayName} ${partName}:`,
+        "cyan",
+      ),
+    );
     const startedAt = performance.now();
     const answer = await solution(input);
     const elapsed = performance.now() - startedAt;
@@ -420,7 +428,11 @@ async function solveDay(
       throw new Error(`${year} day ${dayName} ${partName} returned no answer`);
     }
     timings[partName] = elapsed;
-    console.log(`${partName}: ${answer} (${formatTiming(elapsed)})`);
+    console.log(
+      colorizeRunnerOutput(`Done. (${formatTiming(elapsed)})`, "green"),
+    );
+    console.log(colorizeRunnerOutput(`${partName}: ${answer}`, "magenta"));
+    printedPartOutput = true;
   }
   await updateTimingReadme(year, dayName, timings);
 }
