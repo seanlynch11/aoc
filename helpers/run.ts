@@ -15,9 +15,10 @@ type Sample = {
   expected: Partial<Record<PartName, unknown>>;
 };
 type TestSummary = { passed: number; failed: number };
-type TestFailure = {
+type TestResult = {
   part: PartName;
   sample: string;
+  result: "✅" | "❌";
   expected: unknown;
   actual: unknown;
 };
@@ -92,7 +93,7 @@ async function runTests(
   const dayDirectory = resolve(root, "years", year, "days", dayName);
   const samples = await loadSamples(resolve(dayDirectory, "samples"));
   const summary: TestSummary = { passed: 0, failed: 0 };
-  const failures: TestFailure[] = [];
+  const results: TestResult[] = [];
 
   const parts: readonly PartName[] = selectedPart
     ? [selectedPart]
@@ -105,9 +106,10 @@ async function runTests(
       try {
         actual = await solution(sample.input);
       } catch (error) {
-        failures.push({
+        results.push({
           part: partName,
           sample: sample.name,
+          result: "❌",
           expected: sample.expected[partName],
           actual: `threw ${formatError(error)}`,
         });
@@ -117,11 +119,19 @@ async function runTests(
 
       const expected = sample.expected[partName];
       if (isDeepStrictEqual(actual, expected)) {
-        summary.passed++;
-      } else {
-        failures.push({
+        results.push({
           part: partName,
           sample: sample.name,
+          result: "✅",
+          expected,
+          actual,
+        });
+        summary.passed++;
+      } else {
+        results.push({
+          part: partName,
+          sample: sample.name,
+          result: "❌",
           expected,
           actual,
         });
@@ -130,25 +140,23 @@ async function runTests(
     }
   }
 
-  if (summary.failed === 0) {
-    console.log(`${year} day ${dayName}: ${summary.passed} sample tests passed`);
-  } else {
-    for (const partName of parts) {
-      const partFailures = failures.filter(
-        (failure) => failure.part === partName,
-      );
-      if (partFailures.length === 0) continue;
-      console.log(`${year} day ${dayName} ${partName} failures`);
-      console.table(
-        partFailures.map((failure) => ({
-          Sample: failure.sample,
-          expected: formatTableValue(failure.expected),
-          actual: formatTableValue(failure.actual),
-        })),
-      );
-    }
-    console.log(`${summary.passed} passed, ${summary.failed} failed`);
+  let printedPartResults = false;
+  for (const partName of parts) {
+    const partResults = results.filter((result) => result.part === partName);
+    if (partResults.length === 0) continue;
+    if (printedPartResults) console.log();
+    console.log(`${year} day ${dayName} ${partName}`);
+    console.table(
+      partResults.map((result) => ({
+        Sample: result.sample,
+        expected: formatTableValue(result.expected),
+        actual: formatTableValue(result.actual),
+        Result: result.result,
+      })),
+    );
+    printedPartResults = true;
   }
+  console.log(`${summary.passed} passed, ${summary.failed} failed`);
   return summary;
 }
 
@@ -250,7 +258,7 @@ async function runAllTests(
 ): Promise<void> {
   if (year && day) {
     const summary = await runTests(year, day, selectedPart);
-    printTestSummary(summary);
+    if (summary.failed > 0) process.exitCode = 1;
     return;
   }
   if (selectedPart) {
