@@ -9,4 +9,5 @@ for example `pnpm solve 2026 1`.
 | Day | Part 1 ⏱️ | Part 2 ⏱️ |
 | --- | ---: | ---: |
 | 02 | 0.108 ms | 0.225 ms |
+| 03 | 5.507 ms | 227.480 ms |
 <!-- TIMINGS:END -->
