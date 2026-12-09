@@ -13,6 +13,7 @@
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning --experimental-strip-types helpers/run.ts start",
     "test": "node --disable-warning=ExperimentalWarning --experimental-strip-types helpers/run.ts test",
+    "watch": "node --disable-warning=ExperimentalWarning --experimental-strip-types helpers/run.ts watch",
     "solve": "node --disable-warning=ExperimentalWarning --experimental-strip-types helpers/run.ts solve",
     "submit": "node --disable-warning=ExperimentalWarning --experimental-strip-types helpers/run.ts submit",
     "typecheck": "tsc --noEmit"

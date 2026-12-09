@@ -1,4 +1,4 @@
-import { constants as fsConstants, existsSync } from "node:fs";
+import { constants as fsConstants, existsSync, watch } from "node:fs";
 import { createInterface } from "node:readline/promises";
 import { access, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
@@ -29,10 +29,15 @@ async function loadPart(
   year: string,
   day: string,
   partName: PartName,
+  moduleRevision?: string,
 ): Promise<Solver> {
   const dayName = getDayName(year, day);
   const modulePath = resolve(root, "years", year, "days", dayName, "index.ts");
-  const module = (await import(pathToFileURL(modulePath).href)) as Partial<
+  const moduleUrl = pathToFileURL(modulePath);
+  if (moduleRevision !== undefined) {
+    moduleUrl.searchParams.set("watch", moduleRevision);
+  }
+  const module = (await import(moduleUrl.href)) as Partial<
     Record<PartName, Solver>
   >;
   const solution = module[partName];
@@ -77,13 +82,14 @@ async function initializeDay(year: string, day: string): Promise<void> {
 
   try {
     await writeFile(solutionPath, template, { flag: "wx" });
+    console.log(`Initialized ${year} day ${dayName} at ${solutionPath}`);
   } catch (error) {
     if (error instanceof Error && "code" in error && error.code === "EEXIST") {
-      throw new Error(`${year} day ${dayName} is already initialized.`);
+      console.log(`${year} day ${dayName} is already initialized.`);
+    } else {
+      throw error;
     }
-    throw error;
   }
-  console.log(`Initialized ${year} day ${dayName} at ${solutionPath}`);
 }
 
 async function runTests(
@@ -91,6 +97,7 @@ async function runTests(
   dayNumber: string,
   selectedPart?: PartName,
   selectedSample?: string,
+  moduleRevision?: string,
 ): Promise<TestSummary> {
   const dayName = String(Number(dayNumber)).padStart(2, "0");
   const dayDirectory = resolve(root, "years", year, "days", dayName);
@@ -121,7 +128,12 @@ async function runTests(
     : ["part1", "part2"];
   let ranSample = false;
   for (const partName of parts) {
-    const solution = await loadPart(year, dayNumber, partName);
+    const solution = await loadPart(
+      year,
+      dayNumber,
+      partName,
+      moduleRevision,
+    );
     for (const sample of samples) {
       if (!Object.hasOwn(sample.expected, partName)) continue;
       if (ranSample) console.log();
@@ -205,6 +217,67 @@ async function runTests(
     ),
   );
   return summary;
+}
+
+async function watchTests(year: string, day: string): Promise<void> {
+  const dayName = getDayName(year, day);
+  const dayDirectory = resolve(root, "years", year, "days", dayName);
+  await access(resolve(dayDirectory, "index.ts"));
+  let debounceTimer: NodeJS.Timeout | undefined;
+  let runNumber = 0;
+  let running = false;
+  let rerunRequested = false;
+  let stopped = false;
+
+  const run = async (): Promise<void> => {
+    if (running) {
+      rerunRequested = true;
+      return;
+    }
+
+    running = true;
+    do {
+      rerunRequested = false;
+      console.log(`\nTesting ${year} day ${dayName}...`);
+      try {
+        await runTests(year, day, undefined, undefined, String(++runNumber));
+      } catch (error) {
+        console.error(formatError(error));
+      }
+    } while (rerunRequested && !stopped);
+    running = false;
+  };
+
+  const watcher = watch(dayDirectory, (_eventType, filename) => {
+    if (filename !== null && filename.toString() !== "index.ts") return;
+    if (debounceTimer !== undefined) clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      debounceTimer = undefined;
+      void run();
+    }, 100);
+  });
+  await new Promise<void>((resolvePromise, rejectPromise) => {
+    const cleanup = (): void => {
+      stopped = true;
+      if (debounceTimer !== undefined) clearTimeout(debounceTimer);
+      watcher.close();
+    };
+    const stop = (): void => {
+      cleanup();
+      process.off("SIGINT", stop);
+      console.log("\nStopped watching.");
+      resolvePromise();
+    };
+    const fail = (error: Error): void => {
+      cleanup();
+      process.off("SIGINT", stop);
+      rejectPromise(error);
+    };
+    process.once("SIGINT", stop);
+    watcher.once("error", fail);
+    console.log(`Watching ${dayDirectory}/index.ts. Press Ctrl+C to stop.`);
+    void run();
+  });
 }
 
 function colorizeRunnerOutput(text: string, color: RunnerColor): string {
@@ -582,15 +655,19 @@ async function confirmSubmission(
       "Submission requires an interactive terminal for confirmation.",
     );
   }
+  const response = await askInTerminal(
+    `Submit ${year} day ${String(Number(day)).padStart(2, "0")} ${part} answer "${answer}"? [y/N] `,
+  );
+  return response.trim().toLowerCase() === "y";
+}
+
+async function askInTerminal(question: string): Promise<string> {
   const prompt = createInterface({
     input: process.stdin,
     output: process.stdout,
   });
   try {
-    const response = await prompt.question(
-      `Submit ${year} day ${String(Number(day)).padStart(2, "0")} ${part} answer "${answer}"? [y/N] `,
-    );
-    return response.trim().toLowerCase() === "y";
+    return await prompt.question(question);
   } finally {
     prompt.close();
   }
@@ -670,10 +747,54 @@ async function submitAnswer(
   console.log(message);
 }
 
+async function interactiveSession(year: string, day: string): Promise<void> {
+  if (!process.stdin.isTTY || !process.stdout.isTTY) {
+    throw new Error("The start command requires an interactive terminal.");
+  }
+
+  const dayName = getDayName(year, day);
+  while (true) {
+    console.log(
+      `\n${year} day ${dayName}: [t]est, [w]atch, [s]olve, [q]uit`,
+    );
+    const action = (await askInTerminal("> ")).trim().toLowerCase();
+    if (action === "q") return;
+
+    try {
+      if (action === "t") {
+        await runTests(year, day);
+      } else if (action === "w") {
+        await watchTests(year, day);
+      } else if (action === "s") {
+        await solveDay(year, day);
+        const submission = (
+          await askInTerminal(
+            "Submit [1] part 1, [2] part 2, [b]oth, or [n]one? ",
+          )
+        )
+          .trim()
+          .toLowerCase();
+        if (submission === "1" || submission === "b") {
+          await submitAnswer(year, day, "1");
+        }
+        if (submission === "2" || submission === "b") {
+          await submitAnswer(year, day, "2");
+        }
+      } else {
+        console.log("Choose t, w, s, or q.");
+      }
+    } catch (error) {
+      console.error(formatError(error));
+    }
+  }
+}
+
 async function main(): Promise<void> {
   const [mode, year, day, part, sample] = process.argv.slice(2);
   if (mode === "start" && year && day) {
     await initializeDay(year, day);
+    await downloadInput(year, day);
+    await interactiveSession(year, day);
   } else if (mode === "test") {
     const selectedPart: PartName | undefined =
       part === undefined
@@ -692,13 +813,15 @@ async function main(): Promise<void> {
       );
     }
     await runAllTests(year, day, selectedPart, sample);
+  } else if (mode === "watch" && year && day) {
+    await watchTests(year, day);
   } else if (mode === "solve" && year && day) {
     await solveDay(year, day, part);
   } else if (mode === "submit" && year && day && part) {
     await submitAnswer(year, day, part);
   } else {
     throw new Error(
-      "Usage: pnpm start <year> <day> | pnpm test [year] [day] [part: 1|2] [sample] | pnpm solve <year> <day> [part: 1|2] | pnpm submit <year> <day> <part: 1|2>",
+      "Usage: pnpm start <year> <day> | pnpm test [year] [day] [part: 1|2] [sample] | pnpm watch <year> <day> | pnpm solve <year> <day> [part: 1|2] | pnpm submit <year> <day> <part: 1|2>",
     );
   }
 }

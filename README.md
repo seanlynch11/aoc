@@ -26,10 +26,15 @@ pnpm start 2025 3
 ```
 
 This creates `years/<year>/days/<day>/index.ts` from
-[`template/template.ts`](./template/template.ts) and a `samples/` directory.
-The index exports `part1` and `part2` functions. Day numbers are zero-padded in
-the folder name. The command does not download input, run tests, or execute
-either solution. It refuses to overwrite an existing `index.ts`.
+[`template/template.ts`](./template/template.ts) and a `samples/` directory
+when they do not already exist. It also downloads `input.txt` if missing,
+requiring `AOC_SESSION_KEY` in the root `.env` file. Day numbers are zero-padded
+in the folder name. After setup, an interactive menu lets you enter `t` to run
+sample tests, `w` to watch tests, `s` to solve both parts, or `q` to quit.
+Press Ctrl+C to stop watching and return to the menu. After solving, you can
+choose whether to submit part 1, part 2, both, or neither; each submission
+still requires confirmation. Use the `test`, `watch`, `solve`, and `submit`
+commands below for non-interactive workflows.
 
 ### `pnpm test [year] [day] [part] [sample]`
 
@@ -61,6 +66,18 @@ paste the sample input here
 Answer values use JSON syntax. Sample inputs are trimmed automatically. Each
 part runs the samples that define an expected value for it; a failure exits the
 command with an error.
+
+### `pnpm watch <year> <day>`
+
+Run the day's sample tests immediately, then rerun them whenever `index.ts` is
+saved:
+
+```sh
+pnpm watch 2025 3
+```
+
+Changes are debounced so a single save triggers one test run. Press Ctrl+C to
+stop watching.
 
 ### `pnpm solve <year> <day> [part]`
 
