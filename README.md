@@ -17,12 +17,13 @@ pnpm install
 
 ## Commands
 
-### `pnpm start <year> <day>`
+### `pnpm start <year> <day> [part]`
 
 Initialize a day to work on:
 
 ```sh
 pnpm start 2025 3
+pnpm start 2025 3 1
 ```
 
 This creates `years/<year>/days/<day>/index.ts` from
@@ -33,8 +34,11 @@ in the folder name. After setup, an interactive menu lets you enter `t` to run
 sample tests, `w` to watch tests, `s` to solve both parts, or `q` to quit.
 Press Ctrl+C to stop watching and return to the menu. After solving, you can
 choose whether to submit part 1, part 2, both, or neither; each submission
-still requires confirmation. Use the `test`, `watch`, `solve`, and `submit`
-commands below for non-interactive workflows.
+still requires confirmation. Supplying `1` or `2` restricts the session's
+test, watch, and solve actions to that part. Without a part selection, solving
+continues with the other part if one part is incomplete, and only completed
+parts are offered for submission. Use the `test`, `watch`, `solve`, and
+`submit` commands below for non-interactive workflows.
 
 ### `pnpm test [year] [day] [part] [sample]`
 

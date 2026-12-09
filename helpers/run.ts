@@ -55,7 +55,7 @@ function getDayName(year: string, day: string): string {
     dayNumber < 1 ||
     dayNumber > 25
   ) {
-    throw new Error("Usage: pnpm start <year> <day>");
+    throw new Error("Usage: pnpm start <year> <day> [part: 1|2]");
   }
   return String(dayNumber).padStart(2, "0");
 }
@@ -219,7 +219,11 @@ async function runTests(
   return summary;
 }
 
-async function watchTests(year: string, day: string): Promise<void> {
+async function watchTests(
+  year: string,
+  day: string,
+  selectedPart?: PartName,
+): Promise<void> {
   const dayName = getDayName(year, day);
   const dayDirectory = resolve(root, "years", year, "days", dayName);
   await access(resolve(dayDirectory, "index.ts"));
@@ -240,7 +244,13 @@ async function watchTests(year: string, day: string): Promise<void> {
       rerunRequested = false;
       console.log(`\nTesting ${year} day ${dayName}...`);
       try {
-        await runTests(year, day, undefined, undefined, String(++runNumber));
+        await runTests(
+          year,
+          day,
+          selectedPart,
+          undefined,
+          String(++runNumber),
+        );
       } catch (error) {
         console.error(formatError(error));
       }
@@ -464,7 +474,8 @@ async function solveDay(
   year: string,
   dayNumber: string,
   partValue?: string,
-): Promise<void> {
+  continueOnPartError = false,
+): Promise<PartName[]> {
   const selectedPart: PartName | undefined =
     partValue === undefined
       ? undefined
@@ -484,30 +495,40 @@ async function solveDay(
   const parts: readonly PartName[] = selectedPart
     ? [selectedPart]
     : ["part1", "part2"];
+  const completedParts: PartName[] = [];
   let printedPartOutput = false;
   for (const partName of parts) {
-    const solution = await loadPart(year, dayNumber, partName);
-    if (printedPartOutput) console.log();
-    console.log(
-      colorizeRunnerOutput(
-        `Running ${year} day ${dayName} ${partName}:`,
-        "cyan",
-      ),
-    );
-    const startedAt = performance.now();
-    const answer = await solution(input);
-    const elapsed = performance.now() - startedAt;
-    if (answer === undefined) {
-      throw new Error(`${year} day ${dayName} ${partName} returned no answer`);
+    try {
+      const solution = await loadPart(year, dayNumber, partName);
+      if (printedPartOutput) console.log();
+      console.log(
+        colorizeRunnerOutput(
+          `Running ${year} day ${dayName} ${partName}:`,
+          "cyan",
+        ),
+      );
+      const startedAt = performance.now();
+      const answer = await solution(input);
+      const elapsed = performance.now() - startedAt;
+      if (answer === undefined) {
+        throw new Error(`${year} day ${dayName} ${partName} returned no answer`);
+      }
+      timings[partName] = elapsed;
+      completedParts.push(partName);
+      console.log(
+        colorizeRunnerOutput(`Done. (${formatTiming(elapsed)})`, "green"),
+      );
+      console.log(colorizeRunnerOutput(`${partName}: ${answer}`, "magenta"));
+      printedPartOutput = true;
+    } catch (error) {
+      if (!continueOnPartError) throw error;
+      console.error(formatError(error));
     }
-    timings[partName] = elapsed;
-    console.log(
-      colorizeRunnerOutput(`Done. (${formatTiming(elapsed)})`, "green"),
-    );
-    console.log(colorizeRunnerOutput(`${partName}: ${answer}`, "magenta"));
-    printedPartOutput = true;
   }
-  await updateTimingReadme(year, dayName, timings);
+  if (completedParts.length > 0) {
+    await updateTimingReadme(year, dayName, timings);
+  }
+  return completedParts;
 }
 
 function formatTiming(milliseconds: number): string {
@@ -747,12 +768,18 @@ async function submitAnswer(
   console.log(message);
 }
 
-async function interactiveSession(year: string, day: string): Promise<void> {
+async function interactiveSession(
+  year: string,
+  day: string,
+  partValue?: string,
+): Promise<void> {
   if (!process.stdin.isTTY || !process.stdout.isTTY) {
     throw new Error("The start command requires an interactive terminal.");
   }
 
   const dayName = getDayName(year, day);
+  const selectedPart: PartName | undefined =
+    partValue === "1" ? "part1" : partValue === "2" ? "part2" : undefined;
   while (true) {
     console.log(
       `\n${year} day ${dayName}: [t]est, [w]atch, [s]olve, [q]uit`,
@@ -762,23 +789,45 @@ async function interactiveSession(year: string, day: string): Promise<void> {
 
     try {
       if (action === "t") {
-        await runTests(year, day);
+        await runTests(year, day, selectedPart);
       } else if (action === "w") {
-        await watchTests(year, day);
+        await watchTests(year, day, selectedPart);
       } else if (action === "s") {
-        await solveDay(year, day);
+        const solvedParts = await solveDay(year, day, partValue, true);
+        if (solvedParts.length === 0) {
+          console.log("No parts produced an answer to submit.");
+          continue;
+        }
+        const availableChoices = solvedParts.map((solvedPart) =>
+          solvedPart === "part1" ? "[1] part 1" : "[2] part 2",
+        );
+        const bothChoice = solvedParts.length === 2 ? ", [b]oth" : "";
         const submission = (
           await askInTerminal(
-            "Submit [1] part 1, [2] part 2, [b]oth, or [n]one? ",
+            `Submit ${availableChoices.join(", ")}${bothChoice}, or [n]one? `,
           )
         )
           .trim()
           .toLowerCase();
-        if (submission === "1" || submission === "b") {
-          await submitAnswer(year, day, "1");
+        const partsToSubmit =
+          submission === "b" && solvedParts.length === 2
+            ? solvedParts
+            : solvedParts.filter(
+                (solvedPart) =>
+                  (submission === "1" && solvedPart === "part1") ||
+                  (submission === "2" && solvedPart === "part2"),
+              );
+        if (submission === "n") continue;
+        if (partsToSubmit.length === 0) {
+          console.log("Choose an available part or n.");
+          continue;
         }
-        if (submission === "2" || submission === "b") {
-          await submitAnswer(year, day, "2");
+        for (const partToSubmit of partsToSubmit) {
+          await submitAnswer(
+            year,
+            day,
+            partToSubmit === "part1" ? "1" : "2",
+          );
         }
       } else {
         console.log("Choose t, w, s, or q.");
@@ -792,9 +841,12 @@ async function interactiveSession(year: string, day: string): Promise<void> {
 async function main(): Promise<void> {
   const [mode, year, day, part, sample] = process.argv.slice(2);
   if (mode === "start" && year && day) {
+    if (part !== undefined && part !== "1" && part !== "2") {
+      throw new Error("Usage: pnpm start <year> <day> [part: 1|2]");
+    }
     await initializeDay(year, day);
     await downloadInput(year, day);
-    await interactiveSession(year, day);
+    await interactiveSession(year, day, part);
   } else if (mode === "test") {
     const selectedPart: PartName | undefined =
       part === undefined
@@ -821,7 +873,7 @@ async function main(): Promise<void> {
     await submitAnswer(year, day, part);
   } else {
     throw new Error(
-      "Usage: pnpm start <year> <day> | pnpm test [year] [day] [part: 1|2] [sample] | pnpm watch <year> <day> | pnpm solve <year> <day> [part: 1|2] | pnpm submit <year> <day> <part: 1|2>",
+      "Usage: pnpm start <year> <day> [part: 1|2] | pnpm test [year] [day] [part: 1|2] [sample] | pnpm watch <year> <day> | pnpm solve <year> <day> [part: 1|2] | pnpm submit <year> <day> <part: 1|2>",
     );
   }
 }
