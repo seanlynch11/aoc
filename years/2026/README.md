@@ -12,4 +12,5 @@ for example `pnpm solve 2026 1`.
 | 03 | 5.507 ms | 227.480 ms |
 | 04 | 69.551 ms | 3.353 ms |
 | 05 | 0.901 ms | 8.528 ms |
+| 06 | 3.318 ms | - |
 <!-- TIMINGS:END -->
