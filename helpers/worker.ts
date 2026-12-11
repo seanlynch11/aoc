@@ -1,4 +1,7 @@
+import { Console } from "node:console";
+import { openSync, writeSync } from "node:fs";
 import { performance } from "node:perf_hooks";
+import { Writable } from "node:stream";
 import { isDeepStrictEqual } from "node:util";
 import { parentPort, workerData } from "node:worker_threads";
 
@@ -9,6 +12,8 @@ export type Job = {
   samples: { name: string; input: string; expected: unknown }[];
   /** When set, runs after all samples pass (or when there are none). */
   realInput?: string;
+  /** Append console output here with synchronous writes from this thread. */
+  logFile?: string;
 };
 
 export type WorkerMessage =
@@ -29,6 +34,18 @@ const job = workerData as Job;
 const send = (message: WorkerMessage): void => parentPort?.postMessage(message);
 const describe = (error: unknown): string =>
   error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+
+if (job.logFile) {
+  const fd = openSync(job.logFile, "a");
+  const sink = new Writable({
+    write(chunk: Buffer, _encoding, done) {
+      writeSync(fd, chunk);
+      done();
+    },
+  });
+  globalThis.console = new Console({ stdout: sink, stderr: sink, colorMode: true });
+  writeSync(fd, `── ${job.part} ──\n`);
+}
 
 const module = (await import(job.modulePath)) as Record<string, unknown>;
 const solver = module[job.part];

@@ -37,6 +37,14 @@ sample file) you save last, so there is no day or year to type:
    `samples/scraped-1` (`f` re-scrapes, e.g. once part 2 unlocks). Scraping is
    a heuristic, so check it against the puzzle text.
 
+Everything your solution prints with `console.log` goes to `.aoc/live.log`
+(cleared on screen at the start of each run) instead of the session screen, so
+heavy logging stays fast. To watch it live:
+
+- **Rex or tmux:** the session splits a log pane for you; pass `--no-pane` to
+  skip that.
+- **Anywhere else (e.g. VS Code):** `npm run logs` in a second terminal.
+
 Scraped samples and `answers.json` are git-ignored. `./aoc check` re-runs every
 accepted answer against its real input to catch refactors that break old days.
 

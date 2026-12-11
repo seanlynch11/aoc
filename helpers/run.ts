@@ -9,6 +9,9 @@ const USAGE = `Usage: aoc [year] [day]
   aoc check      re-run every accepted answer against its real input
   aoc help       show this message
 
+console.log output from your solution streams into a split pane (Rex or tmux)
+and to .aoc/live.log; pass --no-pane to skip opening the pane.
+
 Year defaults to the current/latest year. Day numbers need no leading zero.`;
 
 async function main(): Promise<void> {
@@ -20,15 +23,17 @@ async function main(): Promise<void> {
   const check = args[0] === "check";
   let year: string | undefined;
   let day: string | undefined;
+  let noPane = false;
   for (const arg of check ? args.slice(1) : args) {
-    if (/^\d{4}$/.test(arg) && year === undefined) year = arg;
+    if (arg === "--no-pane") noPane = true;
+    else if (/^\d{4}$/.test(arg) && year === undefined) year = arg;
     else if (/^\d{1,2}$/.test(arg) && day === undefined) day = arg;
     else throw new Error(`Unrecognized argument "${arg}".\n\n${USAGE}`);
   }
 
   const live = await import("#helpers/live.ts");
   if (check) await live.checkAnswers(year, day);
-  else await live.liveSession(year, day);
+  else await live.liveSession(year, day, noPane);
 }
 
 main().catch((error: unknown) => {

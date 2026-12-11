@@ -1,4 +1,13 @@
-import { existsSync, readdirSync, statSync, watch } from "node:fs";
+import { spawnSync } from "node:child_process";
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  statSync,
+  watch,
+  writeFileSync,
+} from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { Worker } from "node:worker_threads";
@@ -184,14 +193,12 @@ type PartView = {
   real?: { answer: unknown; ms: number };
   skippedReal: boolean;
   error?: string;
-  logs: string[];
 };
 const emptyPart = (): PartView => ({
   running: false,
   samples: [],
   sampleCount: 0,
   skippedReal: false,
-  logs: [],
 });
 
 const PARTS: readonly PartName[] = ["part1", "part2"];
@@ -254,9 +261,48 @@ function pickTarget(yearArg?: string, dayArg?: string): Target {
   return { year: fallbackYear, day: getDayName(fallbackYear, defaultDay(fallbackYear)) };
 }
 
+export type LogPane = { close: () => void };
+
+/** Streams the log file in a split next to this terminal, if we know how. */
+function openLogPane(logFile: string): LogPane | undefined {
+  const tail = ["tail", "-n", "+1", "-f", logFile];
+  const rexBlock = process.env.REX_BLOCK;
+  if (rexBlock) {
+    const result = spawnSync(
+      "rex",
+      ["split", "-b", rexBlock, "--split=right", "--focus=false", "--json", "--", ...tail],
+      { encoding: "utf8" },
+    );
+    if (result.status !== 0) return undefined;
+    let blockId: string | undefined;
+    try {
+      blockId = (JSON.parse(result.stdout) as { block_ids?: string[] }).block_ids?.[0];
+    } catch {
+      // Leave the pane open if we can't tell which block it is.
+    }
+    return {
+      close: () => {
+        if (blockId) spawnSync("rex", ["block", "close", blockId]);
+      },
+    };
+  }
+  if (process.env.TMUX) {
+    const result = spawnSync(
+      "tmux",
+      ["split-window", "-h", "-d", "-P", "-F", "#{pane_id}", ...tail],
+      { encoding: "utf8" },
+    );
+    const paneId = result.stdout.trim();
+    if (result.status !== 0 || !paneId) return undefined;
+    return { close: () => void spawnSync("tmux", ["kill-pane", "-t", paneId]) };
+  }
+  return undefined;
+}
+
 export async function liveSession(
   yearArg?: string,
   dayArg?: string,
+  noPane = false,
 ): Promise<void> {
   if (!process.stdin.isTTY || !process.stdout.isTTY) {
     throw new Error("The live session needs an interactive terminal.");
@@ -280,6 +326,23 @@ export async function liveSession(
   let debounce: NodeJS.Timeout | undefined;
   let busy = false;
   const scraped = new Set<string>();
+
+  const logFile = resolve(root, ".aoc", "live.log");
+  mkdirSync(resolve(root, ".aoc"), { recursive: true });
+  // Never truncate while a `tail -f` may be following (BSD tail stalls on it).
+  if (!existsSync(logFile) || statSync(logFile).size > 5_000_000) {
+    writeFileSync(logFile, "");
+  }
+  const logPane = noPane ? undefined : openLogPane(logFile);
+
+  let renderTimer: NodeJS.Timeout | undefined;
+  const requestRender = (): void => {
+    if (renderTimer) return;
+    renderTimer = setTimeout(() => {
+      renderTimer = undefined;
+      render();
+    }, 33);
+  };
 
   const render = (): void => {
     const width = Math.max(40, process.stdout.columns || 80);
@@ -333,7 +396,6 @@ export async function liveSession(
         out.push(dim("  real input skipped until samples pass"));
       }
       if (view.error) out.push(red(fit(`  ! ${view.error}`, width)));
-      for (const line of view.logs.slice(-4)) out.push(dim(fit(`  │ ${line}`, width)));
     }
     out.push("");
     if (confirm) {
@@ -343,6 +405,13 @@ export async function liveSession(
         ),
       );
     } else {
+      out.push(
+        dim(
+          logPane
+            ? "console.log output streams in the side pane"
+            : "console.log output: run `npm run logs` in a second terminal",
+        ),
+      );
       out.push(dim("[s] submit next part  [1]/[2] submit that part  [f] fetch samples  [r] rerun  [q] quit"));
       out.push(message ? fit(message, width) : "");
     }
@@ -356,6 +425,10 @@ export async function liveSession(
     confirm = undefined;
     answers = await loadAnswers(target);
     for (const partName of PARTS) parts[partName].running = true;
+    appendFileSync(
+      logFile,
+      `\u001b[H\u001b[2J\u001b[3J── ${target.year} day ${Number(target.day)} · ${new Date().toLocaleTimeString()} ──\n`,
+    );
     render();
 
     let samples;
@@ -402,7 +475,13 @@ export async function liveSession(
         }));
       view.sampleCount = partSamples.length;
       const job = startJob(
-        { modulePath: modulePathFor(target), part: partName, samples: partSamples, realInput },
+        {
+          modulePath: modulePathFor(target),
+          part: partName,
+          samples: partSamples,
+          realInput,
+          logFile,
+        },
         (event) => {
           if (current !== generation) return;
           if (event.type === "sample") view.samples.push(event);
@@ -413,12 +492,10 @@ export async function liveSession(
           } else {
             view.error = `${partName} isn't exported from index.ts`;
           }
-          render();
+          requestRender();
         },
         (line) => {
-          if (current !== generation) return;
-          view.logs.push(line);
-          render();
+          if (current === generation) appendFileSync(logFile, `${line}\n`);
         },
       );
       runningJob = job;
@@ -526,6 +603,7 @@ export async function liveSession(
 
   const cleanup = (): void => {
     runningJob?.stop();
+    logPane?.close();
     watcher.close();
     process.stdin.setRawMode(false);
     process.stdin.pause();

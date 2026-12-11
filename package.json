@@ -16,6 +16,7 @@
   "scripts": {
     "aoc": "node --disable-warning=ExperimentalWarning --experimental-strip-types helpers/run.ts",
     "start": "node --disable-warning=ExperimentalWarning --experimental-strip-types helpers/run.ts",
+    "logs": "mkdir -p .aoc && touch .aoc/live.log && tail -n +1 -f .aoc/live.log",
     "test": "node --disable-warning=ExperimentalWarning --experimental-strip-types helpers/run.ts check",
     "typecheck": "tsc --noEmit"
   },

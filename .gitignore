@@ -13,3 +13,6 @@ years/**/days/**/README.md
 # Scraped example inputs and recorded answers stay local.
 years/**/days/**/samples/scraped-*
 years/**/days/**/answers.json
+
+# Live session console output.
+.aoc/
