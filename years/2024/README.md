@@ -1,7 +1,7 @@
 # 🎄 Advent of Code 2024 ⭐
 
 Solutions are in [`days/`](./days/). Run a solution from the repository root,
-for example `pnpm solve 2024 1`.
+for example `./aoc 2024 1`.
 
 ## ✨ Solutions
 

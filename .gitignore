@@ -9,3 +9,7 @@ years/**/days/**/input.txt
 
 # Do not copy puzzle statement READMEs into this repository.
 years/**/days/**/README.md
+
+# Scraped example inputs and recorded answers stay local.
+years/**/days/**/samples/scraped-*
+years/**/days/**/answers.json
