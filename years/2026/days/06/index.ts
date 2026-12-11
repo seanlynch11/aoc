@@ -4,13 +4,22 @@ export const part1 = (input: string) => {
   const inputLines = lines(input);
 
   const nodes = getGraph(inputLines);
-  console.log(nodes);
+
   removeOutside(nodes);
 
   return Number([...nodes.keys()][0]);
 };
 
 export const part2 = (input: string) => {
+  const light1 = [47, 30];
+  const light2 = [29, 59];
+  const light3 = [56, 35];
+
+  const [lightToFind, ...inputLines] = lines(input);
+
+  const nodes = getGraph(inputLines);
+  console.log("find:", lightToFind);
+  console.log(nodes);
   return;
 };
 
