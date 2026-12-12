@@ -2,6 +2,7 @@ import { Console } from "node:console";
 import { openSync, writeSync } from "node:fs";
 import { performance } from "node:perf_hooks";
 import { Writable } from "node:stream";
+import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { parentPort, workerData } from "node:worker_threads";
 
@@ -43,11 +44,18 @@ if (job.logFile) {
       done();
     },
   });
-  globalThis.console = new Console({ stdout: sink, stderr: sink, colorMode: true });
+  globalThis.console = new Console({
+    stdout: sink,
+    stderr: sink,
+    colorMode: true,
+  });
   writeSync(fd, `── ${job.part} ──\n`);
 }
 
-const module = (await import(job.modulePath)) as Record<string, unknown>;
+const module = (await import(pathToFileURL(job.modulePath).href)) as Record<
+  string,
+  unknown
+>;
 const solver = module[job.part];
 if (typeof solver !== "function") {
   send({ type: "missing" });

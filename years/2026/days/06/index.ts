@@ -1,9 +1,9 @@
 import { lines } from "#helpers/utils.ts";
 
-export const part1 = (input: string) => {
-  const inputLines = lines(input);
+type Coordinate = [number, number];
 
-  const nodes = getGraph(inputLines);
+export const part1 = (input: string) => {
+  const { nodes } = parseInput(input);
 
   removeOutside(nodes);
 
@@ -11,16 +11,34 @@ export const part1 = (input: string) => {
 };
 
 export const part2 = (input: string) => {
-  const light1 = [47, 30];
-  const light2 = [29, 59];
-  const light3 = [56, 35];
-
-  const [lightToFind, ...inputLines] = lines(input);
-
-  const nodes = getGraph(inputLines);
+  const { lightToFind, lights, nodes } = parseInput(input);
   console.log("find:", lightToFind);
+  console.log("lights:", lights);
   console.log(nodes);
+
+  const candidates = new Map<number, Coordinate[]>();
+
   return;
+};
+
+const parseInput = (input: string) => {
+  const [lightToFind, light1, light2, light3, ...graphLines] = lines(input);
+  const lights = new Map<number, Coordinate>([
+    [1, parsePosition(light1)],
+    [2, parsePosition(light2)],
+    [3, parsePosition(light3)],
+  ]);
+
+  return {
+    lightToFind,
+    lights,
+    nodes: getGraph(graphLines),
+  };
+};
+
+const parsePosition = (line: string): Coordinate => {
+  const [x, y] = line.split(",").map(Number);
+  return [x, y];
 };
 
 // create node graph
